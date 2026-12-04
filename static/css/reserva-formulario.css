@@ -1,0 +1,200 @@
+.reserva-invitados-resumen {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.reserva-invitados-resumen li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--borde);
+    overflow-wrap: anywhere;
+}
+
+.reserva-invitados-resumen li:last-child {
+    border-bottom: 0;
+}
+
+.reserva-invitado-condicion {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: .8rem;
+}
+
+.reserva-invitado-socio {
+    background: var(--acento-suave);
+    color: var(--estado-positivo);
+}
+
+.reserva-invitado-no-socio {
+    background: var(--advertencia-suave);
+    color: var(--advertencia);
+}
+
+.reserva-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
+}
+
+.reserva-total strong {
+    color: var(--primario);
+    font-size: 1.4rem;
+}
+
+.reserva-modalidad-titulo {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.reserva-modalidades {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reserva-modalidad {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background-color 140ms ease;
+}
+
+.reserva-modalidad:not(:has(input:disabled)):hover {
+    background: var(--primario-suave);
+}
+
+.reserva-modalidad:has(input:focus-visible) {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+}
+
+.reserva-modalidad-nombre {
+    padding-right: 24px;
+    font-weight: 600;
+}
+
+.reserva-modalidad-importe {
+    color: var(--primario);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.reserva-modalidad-importe small {
+    display: block;
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: .8rem;
+    font-weight: 400;
+}
+
+.reserva-modalidad-nota {
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.reserva-modalidad-grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.reserva-modalidad-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.reserva-modalidad-check {
+    display: none;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: var(--primario);
+}
+
+.reserva-modalidad:has(input:checked) {
+    background: var(--primario-suave);
+}
+
+.reserva-modalidad:has(input:checked) .reserva-modalidad-check {
+    display: block;
+}
+
+.reserva-modalidad:has(input:disabled) {
+    background: var(--fondo);
+    color: var(--texto-suave);
+    cursor: default;
+}
+
+@media (max-width: 480px) {
+    .reserva-modalidades {
+        grid-template-columns: 1fr;
+    }
+}
+
+.reserva-membresia-ayuda {
+    margin-left: 6px;
+    vertical-align: middle;
+    color: var(--primario);
+}
+
+.reserva-membresia-tooltip strong,
+.reserva-membresia-tooltip span,
+.reserva-membresia-tooltip b {
+    display: block;
+}
+
+.reserva-membresia-tooltip strong {
+    margin-bottom: 8px;
+    color: var(--primario);
+    font-size: .95rem;
+}
+
+.reserva-membresia-tooltip span {
+    color: var(--texto-suave);
+    font-size: .8rem;
+}
+
+.reserva-membresia-tooltip b {
+    margin-top: 4px;
+    font-size: 1rem;
+}
+
+.reserva-error-texto {
+    margin: 0;
+}
+
+.reserva-error-texto + .reserva-error-texto {
+    margin-top: 6px;
+}
+
+.reserva-gestion-condicion {
+    display: block;
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: .8rem;
+}

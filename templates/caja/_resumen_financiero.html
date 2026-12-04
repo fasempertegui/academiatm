@@ -1,0 +1,15 @@
+{% load tablas %}
+{% if finanzas.operacion_anulada %}
+<div class="formulario-aviso formulario-aviso-advertencia">
+    <p>{% if mostrar_estado_origen != False %}<strong>Operación anulada.</strong> {% endif %}El neto es lo cobrado menos lo devuelto. No hay saldo por cobrar y cualquier devolución se evalúa por separado.</p>
+</div>
+{% endif %}
+{% tabla_datos etiqueta="Resumen de pagos" %}
+    <tr><th scope="row">Importe acordado</th><td>$ {{ finanzas.importe_acordado|floatformat:"2g" }}</td></tr>
+    <tr><th scope="row">Ingresos vigentes</th><td>$ {{ finanzas.ingresos|floatformat:"2g" }}</td></tr>
+    <tr><th scope="row">Devoluciones vigentes</th><td>$ {{ finanzas.devoluciones|floatformat:"2g" }}</td></tr>
+    <tr><th scope="row">Neto recibido</th><td><strong>$ {{ finanzas.neto_recibido|floatformat:"2g" }}</strong></td></tr>
+    {% if finanzas.estado_financiero %}<tr><th scope="row">Situación</th><td>{{ finanzas.estado_financiero }}{% if finanzas.diferencia_importe %}<span class="tabla-datos-nota">$ {{ finanzas.diferencia_importe|floatformat:"2g" }}</span>{% endif %}</td></tr>{% endif %}
+{% endtabla_datos %}
+{% if finanzas.diferencia_revision %}<p role="status">Diferencia para revisión administrativa: $ {{ finanzas.diferencia_revision|floatformat:"2g" }}. Las devoluciones vigentes superan los ingresos vigentes.</p>{% endif %}
+{% if finanzas.estado_financiero == 'Excedente por resolver' %}<p class="texto-secundario">El excedente requiere una decisión administrativa. No se devuelve ni se aplica a otra operación automáticamente.</p>{% endif %}

@@ -1,0 +1,442 @@
+.perfil {
+    padding: 0;
+    border-top: 3px solid var(--primario-medio);
+    border-bottom: 0;
+}
+
+.contenido-detalle-evento :is(.tarjeta, .boton, .form-control) { border-radius: 10px; }
+.contenido-detalle-evento > .perfil { border: 0; border-top: 3px solid var(--primario-medio); }
+.contenido-detalle-evento .perfil-cabecera { padding: 24px; border-radius: 8px 8px 0 0; }
+.detalle-evento-cuerpo { padding: 24px; }
+.detalle-evento-cuerpo tr:last-child :is(td, th) { border-bottom: 0; }
+
+.perfil-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.perfil-contexto {
+    margin: 0 0 8px;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.perfil h1 {
+    overflow-wrap: anywhere;
+}
+
+.perfil-identidad {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.perfil-total {
+    padding: 12px 20px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--fondo);
+}
+
+.perfil-total span {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.perfil-total strong {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--fuente-titulos);
+    font-size: 1.6rem;
+    line-height: 1.3;
+}
+
+.perfil-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.perfil-datos,
+.perfil-lateral {
+    min-width: 0;
+    padding: 28px 32px;
+}
+
+.perfil-datos[data-pestanas] > .pestanas { margin-top: 0; }
+
+.perfil-lateral {
+    border-left: 1px solid var(--borde);
+}
+
+.perfil-seccion + .perfil-seccion {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--borde);
+}
+
+.perfil-seccion h2 {
+    margin-bottom: 20px;
+    font-size: 1.15rem;
+}
+
+.perfil-descripcion {
+    margin: 0 0 16px;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.perfil-lista {
+    margin: 0;
+}
+
+.perfil-fila {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.perfil-fila:first-child {
+    padding-top: 0;
+}
+
+.perfil-fila:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.perfil-lista dt {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.perfil-lista dd {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+}
+
+.perfil-valor-accion {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.perfil-valor-accion > span {
+    min-width: 0;
+}
+
+.perfil-enlace {
+    color: var(--primario);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+.perfil-enlace:hover {
+    color: var(--primario-hover);
+}
+
+.perfil-lateral .perfil-fila {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    border-bottom: 0;
+}
+
+.perfil-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.perfil-roles li {
+    padding: 5px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.perfil-titulo-con-ayuda { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.perfil .perfil-seccion .perfil-titulo-con-ayuda h2 { margin: 0; }
+.perfil-titulo-con-ayuda .ayuda-contextual { color: var(--primario); }
+
+.finanzas-sin-movimientos { margin: 8px 0 0; }
+.finanzas-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.finanzas-menu .perfil-menu-opciones { left: 0; right: auto; width: max-content; min-width: 220px; }
+.finanzas-ajustes { margin-top: 16px; }
+.finanzas-ajustes > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    list-style: none;
+    color: var(--primario);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.finanzas-ajustes > summary::-webkit-details-marker { display: none; }
+.finanzas-ajustes > summary > svg { order: -1; width: 18px; height: 18px; flex-shrink: 0; }
+.finanzas-ajustes[open] > summary > svg { transform: rotate(180deg); }
+.finanzas-ajustes > summary:focus-visible,
+.finanzas-ajuste-motivo > summary:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+.finanzas-ajustes > .tabla-contenedor { margin-top: 12px; }
+.finanzas-ajustes-paginacion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; font-size: 0.9rem; }
+.finanzas-ajuste-motivo > summary { color: var(--primario); font-weight: 600; cursor: pointer; }
+.finanzas-ajuste-motivo p { margin: 6px 0 0; text-align: left; }
+.modal-movimientos { width: min(860px, calc(100% - 32px)); }
+.modal-movimientos nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: 0.9rem; }
+
+.perfil-desplegable {
+    margin-top: 20px;
+}
+
+.perfil-desplegable summary {
+    width: fit-content;
+    color: var(--primario);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.perfil-desplegable summary.boton {
+    display: inline-flex;
+    list-style: none;
+    font-size: 0.86rem;
+}
+
+.perfil-desplegable summary.boton::-webkit-details-marker {
+    display: none;
+}
+
+.perfil-desplegable summary.boton-peligro {
+    color: var(--peligro);
+}
+
+.perfil-desplegable summary:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 4px;
+}
+
+.perfil-formulario {
+    margin-top: 16px;
+}
+
+.perfil-acciones {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+}
+
+.perfil-acciones-botones {
+    justify-items: stretch;
+    gap: 12px;
+}
+
+.perfil-acciones-botones > form {
+    display: grid;
+    margin: 0;
+}
+
+.perfil-acciones-botones > form > .boton {
+    width: 100%;
+}
+
+.perfil-lateral .boton {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.perfil-lateral .perfil-desplegable > summary.boton {
+    width: 100%;
+}
+
+.perfil-impedimento {
+    margin-top: 16px;
+}
+
+.perfil-roles-opciones {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.perfil-rol-opcion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.perfil-rol-opcion:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.perfil-rol-opcion small {
+    display: block;
+    margin-top: 3px;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.perfil-observaciones {
+    margin: 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.perfil-accion {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .perfil-cuerpo {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+
+    .perfil-cabecera,
+    .perfil-datos,
+    .perfil-lateral {
+        padding: 24px;
+    }
+
+    .perfil-fila {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 640px) {
+    .perfil-menu-opciones { right: auto; left: 0; }
+
+    .perfil-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .perfil-cuerpo {
+        grid-template-columns: 1fr;
+    }
+
+    .perfil-lateral {
+        border-top: 1px solid var(--borde);
+        border-left: 0;
+    }
+
+    .perfil-cabecera,
+    .perfil-datos,
+    .perfil-lateral {
+        padding: 20px;
+    }
+
+    .perfil-rol-opcion {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.perfil-asignaciones { table-layout: fixed; }
+.perfil-asignaciones td { overflow-wrap: anywhere; }
+
+.perfil-info { display: inline-flex; vertical-align: middle; margin-left: 4px; color: var(--texto-suave); cursor: help; }
+.perfil-info:focus-visible { outline: 2px solid var(--primario); outline-offset: 3px; border-radius: 50%; }
+
+.perfil-persona {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--primario-suave);
+}
+
+.perfil-persona-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primario);
+    color: var(--texto-inverso);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.perfil-persona-identidad {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.perfil-modal .perfil-modal-advertencia {
+    background: var(--advertencia-suave);
+    color: var(--advertencia);
+}
+
+.perfil-modal,
+.perfil-modal .boton {
+    border-radius: 10px;
+}
+
+.perfil-modal .form-control {
+    border-radius: 10px;
+}
+
+.perfil-modal .perfil-modal-bloque {
+    margin-top: 16px;
+}
+
+.perfil-modal [hidden] {
+    display: none;
+}
+
+.perfil-modal-lista {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 18px;
+}
+
+.perfil-estado-advertencia {
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: var(--advertencia-suave);
+    color: var(--advertencia);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}

@@ -1,0 +1,64 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Academia TM{% endblock %}</title>
+    <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="{% static 'img/favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/fuentes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/paleta.css' %}">
+    <link rel="stylesheet" href="{% static 'css/botones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'css/observaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/personas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navegacion.css' %}">
+    <link rel="stylesheet" href="{% static 'css/paginacion.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ayuda-contextual.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estados.css' %}">
+    <link rel="stylesheet" href="{% static 'css/encabezados.css' %}">
+    <link rel="stylesheet" href="{% static 'css/formularios.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pestanas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/notificaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/toasts.css' %}">
+    {% block estilos %}{% endblock %}
+    <script src="{% static 'js/navegacion.js' %}" defer></script>
+    <script src="{% static 'js/pestanas.js' %}" defer></script>
+    <script src="{% static 'js/mensajes.js' %}" defer></script>
+    <script src="{% static 'js/confirmaciones.js' %}" defer></script>
+</head>
+<body{% if navegacion_app.mostrar_sidebar %} class="con-sidebar"{% endif %}>
+    <a class="saltar-contenido" href="#contenido-principal">Ir al contenido</a>
+    {% block navegacion %}
+        {% if navegacion_app.mostrar_sidebar %}
+            {% include "componentes/sidebar.html" %}
+        {% else %}
+            <header class="barra-superior">
+                <div class="contenedor cabecera-simple">
+                    <a class="marca" href="{% url 'inicio' %}">
+                        <img class="marca-logo" src="{% static 'img/logo.png' %}" alt="" width="44" height="44">
+                        <span>Academia TM</span>
+                    </a>
+                    {% include "componentes/notificaciones_acceso.html" %}
+                    {% if request.user.is_authenticated and not navegacion_app.solo_marca %}
+                        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="cabecera-salir" type="submit">Cerrar sesión</button></form>
+                    {% endif %}
+                </div>
+            </header>
+        {% endif %}
+    {% endblock %}
+
+    <main class="contenedor contenido-principal {% block clase_contenido %}{% endblock %}" id="contenido-principal" tabindex="-1">
+        {% block contenido %}{% endblock %}
+    </main>
+    {% include "componentes/toasts.html" %}
+    {% include "componentes/modal_confirmacion.html" %}
+    {% include "componentes/modal_formulario_dialog.html" %}
+    <script src="{% static 'js/modal-formulario.js' %}" defer></script>
+    <script src="{% static 'js/menu-contextual.js' %}" defer></script>
+    <script src="{% static 'js/observaciones.js' %}" defer></script>
+    <script src="{% static 'js/tooltips.js' %}" defer></script>
+    <script src="{% static 'js/paginacion.js' %}" defer></script>
+    <script src="{% static 'js/filtros.js' %}" defer></script>
+</body>
+</html>

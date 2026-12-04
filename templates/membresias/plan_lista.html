@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load pestanas %}
+{% load tablas %}
+{% load filtros %}
+{% load estados %}
+{% load static %}
+{% block titulo %}Catálogo | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/membresias-configuracion.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-membresias-configuracion catalogo-listado{% endblock %}
+{% block contenido %}
+{% tarjeta_titulo "Catálogo" descripcion="Configurá los planes de clases y las membresías de socios disponibles en la academia." %}
+    <a class="boton boton-primario" href="{% url 'membresias:plan_crear' %}">Nuevo plan</a>
+{% endtarjeta_titulo %}
+{% pestanas "Catálogo de oferta" %}
+    <a href="{% url 'membresias:plan_lista' %}" aria-current="page">Planes</a>
+    <a href="{% url 'membresias:membresia_lista' %}">Membresías</a>
+{% endpestanas %}
+{% if hay_planes %}
+    {% tarjeta_filtros %}
+        <form class="tarjeta-busqueda filtros-compactos" method="get">
+            <div class="grupo-campo">
+                <label for="plan-busqueda">Buscar</label>
+                <input class="form-control" type="search" id="plan-busqueda" name="q" value="{{ busqueda }}" maxlength="150" placeholder="Nombre o descripción">
+            </div>
+            <div class="grupo-campo">
+                <label for="plan-estado">Estado</label>
+                <select class="form-control" id="plan-estado" name="estado">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}<option value="{{ valor }}"{% if estado_actual == valor %} selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="filtros-acciones"><a class="boton boton-secundario" href="{% url 'membresias:plan_lista' %}" data-limpiar-filtros>Limpiar filtros</a></div>
+        </form>
+    {% endtarjeta_filtros %}
+    <section class="tarjeta tabla-contenedor" data-resultados-filtros aria-label="Catálogo de planes">
+        {% tabla %}
+            <thead><tr><th scope="col">Estado</th><th scope="col">Nombre</th><th scope="col">Modalidad</th><th scope="col">Encuentros por semana</th><th scope="col">Duración</th><th scope="col">Precio mensual (ARS)</th><th scope="col" class="acciones-columna">Acciones</th></tr></thead>
+            <tbody>
+                {% for plan in pagina %}
+                    <tr>
+                        <td>{% indicador_estado "habilitacion" plan.estado %}</td>
+                        <td><strong>{{ plan.nombre }}</strong></td>
+                        <td>{{ plan.get_modalidad_display }}</td>
+                        <td class="tabla-numero">{{ plan.frecuencia_semanal }}</td>
+                        <td>{{ plan.get_cantidad_clases_por_encuentro_display }}</td>
+                        <td class="tabla-numero">$ {{ plan.precio_vigente|floatformat:"2g" }}</td>
+                        <td class="acciones-columna"><a class="boton boton-secundario boton-chico" href="{% url 'membresias:plan_detalle' plan.pk %}" aria-label="Ver detalle de {{ plan.nombre }}">Detalles</a></td>
+                    </tr>
+                {% empty %}<tr><td class="estado-vacio" colspan="7">No hay planes que coincidan con los filtros.</td></tr>{% endfor %}
+            </tbody>
+        {% endtabla %}
+        {% include "componentes/paginacion.html" with pagina=pagina entidad="planes" parametros=parametros only %}
+    </section>
+
+{% else %}<p class="tarjeta estado-vacio">Todavía no hay planes registrados.</p>{% endif %}
+{% endblock %}

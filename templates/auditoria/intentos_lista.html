@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load tablas %}
+{% load static %}
+
+{% block titulo %}Intentos rechazados | Academia TM{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'css/auditoria.css' %}">
+{% endblock %}
+
+{% block clase_contenido %}contenido-auditoria{% endblock %}
+
+{% block contenido %}
+{% tarjeta_titulo "Auditoría" descripcion="Consultá los cambios realizados en el sistema, quién los hizo y los intentos de acceso rechazados." %}{% endtarjeta_titulo %}
+{% include "auditoria/navegacion.html" %}
+
+<section class="tarjeta tabla-contenedor auditoria-lista" aria-label="Intentos rechazados">
+    {% tabla clases="auditoria-tabla" %}
+        <thead>
+            <tr>
+                <th scope="col">Fecha y hora</th><th scope="col">Responsable</th>
+                <th scope="col">Intento</th><th scope="col">Destino</th>
+                <th scope="col">Motivo</th><th scope="col">Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+            <tr class="auditoria-registro">
+                <td class="tabla-fecha">
+                    <time datetime="{{ fila.registro.realizado_en|date:'c' }}">
+                        {{ fila.registro.realizado_en|date:"d/m/Y" }}
+                        <span class="tabla-secundario">{{ fila.registro.realizado_en|date:"H:i:s" }}</span>
+                    </time>
+                </td>
+                <td>
+                    {% if fila.registro.usuario %}
+                        <strong>{{ fila.registro.usuario }}</strong>
+                        <span class="tabla-secundario">@{{ fila.registro.usuario.username }}</span>
+                    {% elif fila.registro.usuario_id %}
+                        <strong>Cuenta eliminada (#{{ fila.registro.usuario_id }})</strong>
+                    {% else %}
+                        <strong>No autenticado</strong>
+                    {% endif %}
+                </td>
+                <td>{{ fila.registro.get_tipo_display }}</td>
+                <td><span class="auditoria-referencia">{{ fila.destino }}</span></td>
+                <td>{{ fila.registro.get_motivo_display }}</td>
+                <td>
+                    <button type="button" class="boton boton-secundario boton-chico auditoria-desplegar"
+                        data-detalle="datos" aria-expanded="false" aria-controls="intento-detalle-{{ fila.registro.pk }}"
+                        aria-label="Ver datos del intento: {{ fila.destino }}">Ver datos</button>
+                </td>
+            </tr>
+            <tr id="intento-detalle-{{ fila.registro.pk }}" class="auditoria-fila-detalle" hidden>
+                <td colspan="6">
+                    <div class="auditoria-detalle">
+                        <p><strong>Solicitud:</strong> <code>{{ fila.registro.solicitud_id }}</code></p>
+                        <p><strong>Vista solicitada:</strong> <code>{{ fila.registro.vista }}</code></p>
+                        <p><strong>Método:</strong> {{ fila.registro.metodo }}</p>
+                        {% if fila.registro.parametros_destino %}
+                        <p><strong>Identificadores del destino:</strong></p><pre>{{ fila.parametros }}</pre>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="estado-vacio">No hay intentos rechazados registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    {% endtabla %}
+{% include "componentes/paginacion.html" with pagina=pagina entidad="intentos" only %}
+</section>
+<script src="{% static 'js/auditoria.js' %}" defer></script>
+{% endblock %}

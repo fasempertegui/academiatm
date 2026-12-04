@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load tablas static %}
+{% block titulo %}Clase {{ clase.id }} | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/perfiles.css' %}"><link rel="stylesheet" href="{% static 'css/clase-detalle.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-detalle-evento{% endblock %}
+{% block contenido %}
+<article class="tarjeta perfil">
+    <header class="perfil-cabecera encabezado-geometrico encabezado-geometrico-reticula">
+        <div><p class="perfil-contexto">Detalle de clase</p><div class="perfil-identidad"><h1>Clase {{ clase.id }}</h1>{% include "componentes/badge_estado.html" with estado=clase.estado texto=clase.estado_texto only %}</div></div>
+        <details class="perfil-menu" data-menu-contextual>
+            <summary class="boton boton-secundario" aria-expanded="false" aria-controls="clase-acciones">Acciones {% include "componentes/iconoir/mas-vertical.html" %}</summary>
+            <div class="perfil-menu-opciones" id="clase-acciones">
+                <a href="{{ url_agenda }}">Ver en agenda</a>
+                {% if clase.puede_registrar_asistencia or clase.puede_finalizar %}<a href="{% url 'clases:clase_asistencia' clase.id %}">{% if clase.puede_finalizar %}Finalizar y registrar asistencia{% elif hay_asistencia %}Revisar asistencia{% else %}Registrar asistencia{% endif %}</a>{% endif %}
+                {% if clase.puede_finalizar %}{% include "clases/_finalizar_clase.html" with clase_id=clase.id %}{% endif %}
+                {% if clase.puede_editar %}<a href="{% url 'clases:clase_editar' clase.id %}">Editar clase</a>{% endif %}
+                {% if clase.puede_cambiar_cancha %}<button type="button" data-abrir-modal-url="{% url 'clases:clase_cambiar_cancha' clase.id %}">Cambiar de cancha</button>{% endif %}
+                {% if clase.puede_responder %}
+                <form method="post" action="{% url 'clases:clase_responder' clase.id %}" data-confirmar="Este aviso libera tu disponibilidad para este horario y no se puede modificar. Si cambiás de opinión, comunicate con tu profesor. Si finalmente asistís, tu presencia puede registrarse sin modificar el aviso." data-confirmar-titulo="Avisar que no asistís" data-confirmar-boton="No asisto" data-confirmar-peligro>
+                    {% csrf_token %}<input type="hidden" name="respuesta" value="no_asistira"><input type="hidden" name="identidad" value="{{ clase.mi_respuesta.identidad }}"><button type="submit" class="perfil-menu-peligro">No asisto</button>
+                </form>
+                {% endif %}
+                {% if clase.puede_anular %}<button type="button" class="perfil-menu-peligro" data-abrir-modal-url="{% url 'clases:clase_anular' clase.id %}">Anular y liberar</button>{% endif %}
+                {% if clase.puede_anular_bloquear %}<button type="button" class="perfil-menu-peligro" data-abrir-modal-url="{% url 'clases:clase_anular_bloquear' clase.id %}">Anular y bloquear</button>{% endif %}
+            </div>
+        </details>
+    </header>
+    <div class="detalle-evento-cuerpo clase-detalle-cuerpo">
+        <section class="perfil-seccion" aria-labelledby="clase-datos-titulo">
+            <div class="perfil-titulo-con-ayuda">
+                <h2 id="clase-datos-titulo">Datos de la clase</h2>
+                {% if registrado_por or clase.estado == 'finalizado' and puede_consultar_grupo %}
+                <div class="ayuda-contextual">
+                    <button type="button" class="ayuda-contextual-boton" aria-label="Datos del registro" aria-describedby="clase-datos-registro">
+                        {% include "componentes/iconoir/informacion.html" %}
+                    </button>
+                    <div class="ayuda-contextual-texto" id="clase-datos-registro" role="tooltip">
+                        <dl>
+                            {% if registrado_por %}
+                            <div><dt>Registrada por</dt><dd>{{ registrado_por }}</dd></div>
+                            <div><dt>Fecha de registro</dt><dd>{{ clase.creado_en|date:"d/m/Y H:i" }}</dd></div>
+                            {% endif %}
+                            {% if clase.estado == 'finalizado' and puede_consultar_grupo %}
+                            <div><dt>Finalizada por</dt><dd>{{ finalizado_por|default:"Finalización automática" }}</dd></div>
+                            <div><dt>Fecha de finalización</dt><dd>{{ clase.finalizado_en|date:"d/m/Y H:i" }}</dd></div>
+                            {% endif %}
+                            {% if clase.estado == 'anulado' and anulado_por %}
+                            <div><dt>Anulada por</dt><dd>{{ anulado_por }}</dd></div>
+                            <div><dt>Fecha de anulación</dt><dd>{{ clase.anulado_en|date:"d/m/Y H:i" }}</dd></div>
+                            {% endif %}
+                            <div><dt>Última modificación</dt><dd>{{ clase.actualizado_en|date:"d/m/Y H:i" }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% tabla_datos etiqueta_por="clase-datos-titulo" %}
+                <tr><th scope="row">Sede</th><td>{{ clase.sede.nombre }}</td></tr>
+                <tr><th scope="row">Cancha</th><td>{{ clase.cancha.nombre }}</td></tr>
+                <tr><th scope="row">Fecha</th><td>{{ clase.fecha|date:"d/m/Y" }}</td></tr>
+                <tr><th scope="row">Horario</th><td>{{ clase.hora_inicio|time:"H:i" }} a {{ clase.hora_fin|time:"H:i" }}</td></tr>
+                {% if clase.es_administrador %}<tr><th scope="row">Origen</th><td>{% if clase.es_generada %}Generada desde la planilla{% else %}Creación manual{% endif %}</td></tr>{% endif %}
+                {% if clase.observaciones %}<tr><th scope="row">Observaciones</th><td>{{ clase.observaciones|linebreaksbr }}</td></tr>{% endif %}
+                {% if clase.estado == 'anulado' %}<tr><th scope="row">Motivo de anulación</th><td>{{ clase.motivo_anulacion|linebreaksbr }}</td></tr>{% endif %}
+            {% endtabla_datos %}
+        </section>
+        {% if clase.mi_respuesta.respuesta == 'no_asistira' %}
+        <section class="clase-detalle-aviso" aria-label="Tu aviso de no asistencia"><strong>Avisaste que no vas a asistir</strong><p>El aviso libera tu disponibilidad y no se puede modificar. Si cambiás de opinión, comunicate con tu profesor. Si finalmente asistís, tu presencia se registra sin modificar este aviso.</p></section>
+        {% endif %}
+        {% if puede_consultar_grupo or clase.profesores %}{% include "clases/_asignaciones_clase.html" with identificador="profesores" titulo=titulo_profesores personas=clase.profesores vigentes=clase.profesores_vigentes vacio="Sin profesores en la clase" solo_propios=False only %}{% endif %}
+        {% if puede_consultar_grupo or clase.participantes %}{% include "clases/_asignaciones_clase.html" with identificador="participantes" titulo=titulo_participantes personas=clase.participantes vigentes=clase.participantes_vigentes vacio="Sin participantes en la clase" solo_propios=solo_propios mostrar_asistencia=mostrar_asistencia only %}{% endif %}
+    </div>
+</article>
+{% endblock %}

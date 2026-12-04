@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load encabezados static %}
+
+{% block titulo %}Horarios de {{ sede.nombre }} | Academia TM{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'css/sede-horarios.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="formulario-pagina formulario-pagina-amplia horarios-pagina">
+    {% texto_titulo as descripcion_horarios %}Elegí los días a modificar y definí sus franjas horarias para {{ sede.nombre }}. Los horarios se aplican a todas las canchas de la sede.{% endtexto_titulo %}
+    {% tarjeta_titulo "Horarios de funcionamiento" descripcion=descripcion_horarios %}
+        <a class="boton boton-secundario boton-chico" href="{% url 'instalaciones:sede_detalle' sede.pk %}#horarios">Volver a la sede</a>
+    {% endtarjeta_titulo %}
+
+    <div class="horario-disposicion">
+        <section class="tarjeta formulario-cuerpo">
+            <form method="post" novalidate data-horarios aria-label="Configurar horarios de funcionamiento">
+                {% csrf_token %}
+
+                {% if formulario.non_field_errors %}
+                    <div class="mensaje mensaje-error" role="alert">{{ formulario.non_field_errors }}</div>
+                {% endif %}
+                {% for error in formulario.accion.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+
+                <fieldset class="horario-dias">
+                    <legend>Días a modificar</legend>
+                    <div class="horario-seleccion-dias">
+                        {% for opcion in formulario.dias %}
+                            <label class="horario-dia" data-tooltip="{{ opcion.choice_label }}">
+                                {{ opcion.tag }}<span aria-hidden="true">{{ opcion.choice_label|slice:":3" }}</span>
+                                <span class="horario-solo-lectores">{{ opcion.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {% for error in formulario.dias.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+                    <div class="horario-atajos" data-atajos-dias hidden>
+                        <button type="button" data-dias="1,2,3,4,5">Lunes a viernes</button>
+                        <button type="button" data-dias="6,7">Fin de semana</button>
+                        <button type="button" data-dias="1,2,3,4,5,6,7">Todos</button>
+                        <button type="button" data-dias="">Limpiar</button>
+                    </div>
+                </fieldset>
+
+                <div class="horario-franjas">
+                    <div class="horario-franja" role="group" aria-labelledby="primera-franja-titulo">
+                        <span class="horario-etiqueta" id="primera-franja-titulo">Primera franja</span>
+                        <div class="horario-franja-controles">
+                            {% include "instalaciones/_horario_hora.html" with campo=formulario.hora_inicio_1 only %}
+                            <span class="horario-hasta" aria-hidden="true">a</span>
+                            {% include "instalaciones/_horario_hora.html" with campo=formulario.hora_fin_1 only %}
+                        </div>
+                    </div>
+
+                    <div class="horario-franja" role="group" aria-labelledby="segunda-franja-titulo">
+                        <label class="horario-segunda-opcion" id="segunda-franja-titulo" for="{{ formulario.segunda_franja.id_for_label }}">
+                            {{ formulario.segunda_franja }}<span>Segunda franja</span>
+                        </label>
+                        <fieldset class="horario-segunda-controles" id="horario-segunda-franja" data-segunda-franja>
+                            <legend class="horario-solo-lectores">Horas de la segunda franja</legend>
+                            <div class="horario-franja-controles">
+                                {% include "instalaciones/_horario_hora.html" with campo=formulario.hora_inicio_2 only %}
+                                <span class="horario-hasta" aria-hidden="true">a</span>
+                                {% include "instalaciones/_horario_hora.html" with campo=formulario.hora_fin_2 only %}
+                            </div>
+                        </fieldset>
+                    </div>
+                    <p class="horario-ayuda">Dejá al menos una hora entre franjas.</p>
+                </div>
+
+                <div class="horario-acciones acciones-formulario">
+                    <a class="boton boton-secundario" href="{% url 'instalaciones:sede_detalle' sede.pk %}#horarios">Cancelar</a>
+                    <button class="boton boton-secundario horario-cerrar" type="submit" name="accion" value="cerrar" data-cerrar-dias>Sin funcionamiento</button>
+                    <button class="boton boton-primario horario-aplicar" type="submit" name="accion" value="aplicar" data-aplicar-horarios>Aplicar horarios</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="tarjeta horario-semana" aria-labelledby="horario-semana-titulo">
+            <h2 class="formulario-seccion-titulo" id="horario-semana-titulo">Semana configurada</h2>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr><th scope="col">Día</th><th scope="col">Horario</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for dia in horarios_semana %}
+                            <tr>
+                                <th scope="row">{{ dia.nombre }}</th>
+                                <td>
+                                    {% if dia.horario %}
+                                        {{ dia.horario.hora_inicio_1|time:"H:i" }} a {{ dia.horario.hora_fin_1|time:"H:i" }}
+                                    {% else %}
+                                        <span class="horario-sin-funcionamiento">Sin funcionamiento</span>
+                                    {% endif %}
+                                    {% if dia.horario.hora_inicio_2 %}
+                                        <br>{{ dia.horario.hora_inicio_2|time:"H:i" }} a {{ dia.horario.hora_fin_2|time:"H:i" }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </aside>
+    </div>
+</div>
+<script src="{% static 'js/sede-horarios.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,203 @@
+.planilla-encabezado-grilla {
+    position: sticky;
+    top: var(--planilla-top-sticky, 0px);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 80px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--borde);
+    border-radius: 9px 9px 0 0;
+    background: var(--superficie);
+}
+
+.con-sidebar .planilla-encabezado-grilla {
+    --planilla-top-sticky: 56px;
+}
+
+.planilla-encabezado-grilla.planilla-encabezado-seleccion {
+    background: var(--primario-suave);
+    border-bottom-color: var(--primario-medio);
+    box-shadow: var(--sombra-flotante);
+}
+
+.planilla-encabezado-normal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+
+.planilla-encabezado-normal[hidden] {
+    display: none;
+}
+
+.planilla-nota {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--primario-suave);
+    color: var(--primario);
+    font-size: .875rem;
+}
+
+.planilla-nota svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+.planilla-contexto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.planilla-listado {
+    padding: 0;
+    min-width: 0;
+    border-radius: 10px;
+}
+.planilla-listado > p { margin: 0; padding: 16px 20px; }
+.planilla-listado > .tabla-contenedor { width: 100%; border-radius: 0 0 9px 9px; }
+.planilla-listado h2 { font-size: 1.1rem; margin-top: 0; }
+.planilla-tabla {
+    width: 100%;
+    min-width: 640px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+.planilla-tabla .planilla-columna-hora { width: 58px; }
+.planilla-tabla th {
+    padding: 12px 5px;
+    font-weight: 500;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+.planilla-tabla thead th {
+    background: var(--primario-suave);
+    color: var(--primario);
+}
+.planilla-tabla th:first-child {
+    width: 58px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.planilla-tabla tbody th { vertical-align: middle; text-align: center; }
+.planilla-tabla td { padding: 3px; vertical-align: middle; border-left: 1px solid var(--borde); }
+.planilla-celda {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    min-height: 70px;
+    padding: 8px 6px;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--texto-suave);
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+}
+.planilla-celda > * { min-width: 0; max-width: 100%; }
+.planilla-celda-ocupada { background: var(--primario-suave); color: var(--texto); }
+a.planilla-celda:focus-visible { outline: 2px solid var(--primario); outline-offset: -5px; }
+.planilla-celda-cerrada { background: var(--fondo); }
+.planilla-tabla tbody tr:hover { background: transparent; }
+button.planilla-celda { width: 100%; border: 0; background: transparent; text-align: center; font-family: inherit; cursor: pointer; touch-action: none; user-select: none; }
+button.planilla-celda:focus-visible { outline: 2px solid var(--primario); outline-offset: -5px; }
+.planilla-hora:focus-visible { outline: 2px solid var(--primario); outline-offset: -2px; }
+button.planilla-celda-seleccionada { background: var(--primario-suave); color: var(--primario); box-shadow: inset 0 0 0 2px var(--primario); }
+.planilla-hora {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.planilla-seleccion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin: 0;
+}
+.planilla-seleccion[hidden] { display: none; }
+.planilla-seleccion [data-seleccion-valores] { display: none; }
+.planilla-seleccion-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.planilla-tabla .planilla-pausa td { padding: 6px; border-left: 0; text-align: center; color: var(--advertencia); font-size: .75rem; background: var(--advertencia-suave); }
+
+button.planilla-celda-ocupada { background: var(--primario-suave); color: var(--texto); }
+
+.planilla-seleccion .boton { white-space: nowrap; }
+.planilla-seleccion [data-seleccion-cantidad] { flex-shrink: 0; white-space: nowrap; color: var(--primario); font-size: .98rem; font-weight: 600; }
+
+.planilla-menu-personas { position: relative; }
+.planilla-menu-personas > summary { gap: 6px; list-style: none; cursor: pointer; }
+.planilla-menu-personas > summary > svg { width: 18px; height: 18px; }
+.planilla-menu-personas > summary::-webkit-details-marker { display: none; }
+.planilla-menu-opciones {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+    box-shadow: var(--sombra-flotante);
+}
+.planilla-menu-opciones button {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--texto);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+.planilla-menu-opciones button:focus-visible { background: var(--primario-suave); color: var(--primario); outline: 2px solid var(--primario); outline-offset: -2px; }
+
+.planilla-seleccion-separador { flex: 0 0 1px; height: 26px; background: var(--borde); }
+
+@media (hover: hover) {
+    a.planilla-celda:hover,
+    button.planilla-celda:hover,
+    .planilla-hora:hover { background: var(--primario-suave); color: var(--primario); }
+
+    button.planilla-celda-vacia:not(.planilla-celda-seleccionada):hover { background: var(--acento-suave); color: var(--acento-texto); }
+
+    .planilla-menu-opciones button:hover { background: var(--primario-suave); color: var(--primario); }
+}

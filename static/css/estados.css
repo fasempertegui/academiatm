@@ -1,0 +1,14 @@
+.indicador-estado { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 18px; height: 18px; vertical-align: middle; cursor: help; }
+.indicador-estado svg { width: 18px; height: 18px; }
+.indicador-estado-positivo { color: var(--estado-positivo); }
+.indicador-estado-neutro { color: var(--texto-suave); }
+.indicador-estado-advertencia { color: var(--advertencia); }
+.indicador-estado-proceso { color: var(--primario); }
+.indicador-estado-negativo { color: var(--peligro); }
+.indicador-estado:focus-visible { outline: 2px solid var(--primario); outline-offset: 3px; border-radius: 50%; }
+.indicador-estado-impresion { display: none; }
+.estado-identidad { display: inline-flex; align-items: center; gap: 8px; }
+@media print {
+    .indicador-estado { width: auto; height: auto; gap: 6px; }
+    .indicador-estado-impresion { display: inline; color: var(--texto); }
+}

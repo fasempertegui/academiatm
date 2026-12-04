@@ -1,0 +1,178 @@
+.feriado-revision-clases {
+    display: grid;
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
+}
+
+.feriado-revision-clases p {
+    margin: 0;
+}
+
+.formulario-aviso ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.horarios-filtro-busqueda {
+    flex: 0 1 50%;
+    min-width: 0;
+}
+
+.horarios-buscador {
+    position: relative;
+}
+
+.horarios-buscador svg {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 10px;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--texto-suave);
+    pointer-events: none;
+}
+
+.horarios-buscador .form-control {
+    padding-inline-start: 36px;
+}
+
+.horarios-filtro-tipo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.horarios-filtro-tipo legend {
+    padding: 0;
+}
+
+.horarios-tipos-opciones {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--primario-suave);
+}
+
+.horarios-tipos-opciones label {
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.horarios-tipos-opciones input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.horarios-tipo-opcion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--altura-control-filtro) - 4px);
+    padding: 4px 9px;
+    border-radius: 8px;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.horarios-tipos-opciones label:hover .horarios-tipo-opcion {
+    color: var(--primario);
+}
+
+.horarios-tipos-opciones input:checked + .horarios-tipo-opcion {
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--sombra-seleccion);
+}
+
+.horarios-tipos-opciones input:focus-visible + .horarios-tipo-opcion {
+    outline: 2px solid var(--primario);
+    outline-offset: -2px;
+}
+
+.horarios-filtro-sede {
+    flex: 0 1 185px;
+}
+
+@media (min-width: 1051px) {
+    .contenido-feriados .tarjeta-busqueda.filtros-compactos { flex-wrap: nowrap; }
+    .horarios-filtro-sede { flex-grow: 1; }
+    .horarios-filtro-tipo { flex: 1 0 auto; }
+}
+
+@media (max-width: 1050px) {
+    .horarios-filtro-busqueda { flex-basis: 100%; }
+}
+
+@media (max-width: 720px) {
+    .filtros-compactos > .horarios-filtro-busqueda,
+    .filtros-compactos > .horarios-filtro-sede {
+        flex: auto;
+    }
+
+    .horarios-tipos-opciones {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.contenido-feriados .filtros-compactos .filtros-acciones .boton {
+    white-space: nowrap;
+}
+
+.feriados-lista {
+    padding: 0;
+    overflow: hidden;
+}
+
+.horarios-tipos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-componentes);
+}
+
+.horarios-tipo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 24px);
+}
+
+.horarios-tipo > .boton { margin-top: auto; }
+
+.horarios-tipo header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.horarios-tipo h2,
+.horarios-tipo h3,
+.horarios-tipo p {
+    margin: 0;
+}
+
+.horarios-tipo h2 { font-size: 1.25rem; }
+.horarios-tipo h3 { font-size: 0.9rem; }
+
+.horarios-tipo-icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--primario-suave);
+    color: var(--primario);
+}
+
+@media (max-width: 720px) {
+    .horarios-tipos { grid-template-columns: minmax(0, 1fr); }
+}

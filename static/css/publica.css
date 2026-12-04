@@ -1,0 +1,56 @@
+:root {
+  --header-h: 65px;
+  --fondo-cancha: var(--violeta-oscuro);
+  --texto-secundario: var(--primario-medio);
+  --borde-tarjeta: color-mix(in srgb, var(--texto-inverso) 8%, transparent);
+  --borde-divisor: color-mix(in srgb, var(--texto-inverso) 10%, transparent);
+  --foto-cancha: url("../img/tenis-cancha-violeta.png");
+
+  --fuente-interfaz: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fuente-titulos: "Bricolage Grotesque", var(--fuente-interfaz);
+
+  font-family: var(--fuente-interfaz);
+  font-synthesis: none;
+  background: var(--violeta-oscuro);
+  color: var(--crema);
+  scroll-padding-top: var(--header-h);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { scroll-behavior: smooth; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--violeta-oscuro); color: var(--crema); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--fuente-titulos); font-weight: 700; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--acento); outline-offset: 5px; }
+main:focus { outline: none; }
+button, input, select, textarea { font: inherit; }
+
+.shell { width: min(100% - 96px, 1320px); margin-inline: auto; }
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 11;
+  padding: 12px;
+  background: var(--tarjeta);
+  color: var(--crema);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: translateY(0); }
+
+.brand { display: inline-flex; align-items: center; color: var(--crema); text-decoration: none; }
+.logotipo-imagen { display: block; height: 28px; width: auto; }
+
+@media (max-width: 800px) {
+  .shell { width: calc(100% - 40px); }
+}
+
+@media (max-width: 520px) {
+  .logotipo-imagen { height: 24px; }
+}

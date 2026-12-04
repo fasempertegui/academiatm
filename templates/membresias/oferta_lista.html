@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static filtros %}
+{% block titulo %}{{ titulo }} | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-oferta{% endblock %}
+{% block contenido %}
+{% include "membresias/_oferta_cabecera.html" with tipo=tipo only %}
+{% url ruta_catalogo as url_catalogo %}
+<header class="oferta-catalogo-encabezado">
+    <h2>{{ titulo }}</h2>
+</header>
+{% tarjeta_filtros abierto=busqueda %}
+    <form class="oferta-buscador" method="get" role="search" aria-label="Buscar en el catálogo">
+        <div class="oferta-buscador-campo">
+            {% include "componentes/iconoir/buscar.html" %}
+            <input class="form-control" type="search" id="oferta-busqueda" name="q" value="{{ busqueda }}" maxlength="150" placeholder="Buscar en el catálogo" aria-label="Buscar por nombre o descripción">
+        </div>
+        <a class="boton boton-secundario" href="{{ url_catalogo }}" data-limpiar-filtros>Limpiar filtros</a>
+    </form>
+{% endtarjeta_filtros %}
+<div data-resultados-filtros>
+{% if pagina or busqueda %}
+    {% if pagina %}
+        <section class="inicio-modulos oferta-catalogo" aria-label="{{ titulo }} disponibles">
+            {% for producto in pagina %}{% include "membresias/_oferta_producto.html" with producto=producto tipo=tipo only %}{% endfor %}
+        </section>
+    {% else %}
+        <section class="tarjeta estado-vacio" aria-label="Sin resultados">
+            <p>No encontramos opciones para tu búsqueda. Probá con otro nombre o explorá el catálogo completo.</p>
+        </section>
+    {% endif %}
+    {% if pagina.paginator.num_pages > 1 %}
+        <nav class="acciones" aria-label="Páginas del catálogo">
+            {% if pagina.has_previous %}<a class="boton boton-secundario boton-chico" href="?q={{ busqueda|urlencode }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+            <span>Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
+            {% if pagina.has_next %}<a class="boton boton-secundario boton-chico" href="?q={{ busqueda|urlencode }}&amp;pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+        </nav>
+    {% endif %}
+{% else %}<p class="tarjeta estado-vacio">No hay {{ titulo|lower }} disponibles en este momento.</p>{% endif %}
+</div>
+<dialog class="modal-confirmacion oferta-descripcion-modal" id="oferta-descripcion" aria-labelledby="oferta-descripcion-titulo" data-oferta-descripcion-modal>
+    <div class="oferta-descripcion-cuerpo">
+        <header class="modal-confirmacion-cabecera oferta-descripcion-cabecera">
+            <h2 id="oferta-descripcion-titulo" data-oferta-descripcion-titulo></h2>
+            <button class="boton boton-utilidad boton-icono boton-chico oferta-descripcion-cerrar" type="button" data-oferta-descripcion-cerrar aria-label="Cerrar descripción" autofocus>{% include "componentes/iconoir/cruz.html" %}</button>
+        </header>
+        <div class="modal-confirmacion-contenido" tabindex="0" role="region" aria-label="Descripción completa"><p data-oferta-descripcion-texto></p></div>
+    </div>
+</dialog>
+<script src="{% static 'js/oferta-descripcion.js' %}" defer></script>
+{% endblock %}

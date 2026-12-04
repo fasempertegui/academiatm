@@ -1,0 +1,27 @@
+{% extends "autenticacion/base_recuperacion.html" %}
+{% block titulo %}Elegí una contraseña nueva | Academia TM{% endblock %}
+{% block recuperacion_contenido %}
+{% if validlink %}
+    <h1 id="acceso-titulo">Elegí una contraseña nueva</h1>
+    <form class="acceso-formulario" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="acceso-error acceso-alerta" role="alert">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="acceso-campos">
+            {% include "componentes/campo_acceso.html" with campo=form.new_password1 %}
+            {% include "componentes/campo_acceso.html" with campo=form.new_password2 %}
+        </div>
+        <button class="boton boton-primario" type="submit">Guardar contraseña</button>
+    </form>
+{% else %}
+    <h1 id="acceso-titulo">El enlace ya no es válido</h1>
+    <p>Solicitá un enlace nuevo para cambiar tu contraseña.</p>
+    <div class="acceso-acciones">
+        <a class="boton boton-primario" href="{% url 'password_reset' %}">Solicitar otro enlace</a>
+        <a href="{% url 'landing' %}">Volver a la portada</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+.encabezado-geometrico {
+    background-image: var(--encabezado-geometria, url("../img/encabezado-geometria.svg"));
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 80% 100%;
+}
+.encabezado-geometrico-orbitas { --encabezado-geometria: url("../img/encabezado-geometria-orbitas.svg"); }
+.encabezado-geometrico-reticula { --encabezado-geometria: url("../img/encabezado-geometria-reticula.svg"); }
+.encabezado-geometrico-ondas { --encabezado-geometria: url("../img/encabezado-geometria-ondas.svg"); }
+.encabezado-geometrico-ondas-aero {
+    --encabezado-geometria: url("../img/encabezado-ondas-aero.png");
+    background-position: center;
+    background-size: 50% 100%;
+}
+
+.tarjeta.tarjeta-titulo {
+    padding: 0;
+    background-color: var(--primario-suave);
+}
+
+.tarjeta-titulo-principal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 20px;
+}
+
+.tarjeta-titulo-identidad {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-titulo-linea {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tarjeta-titulo-linea > .ayuda-contextual {
+    flex-shrink: 0;
+    color: var(--primario);
+}
+
+.tarjeta-titulo-subtitulo,
+.tarjeta-titulo-descripcion {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.tarjeta-titulo-subtitulo {
+    margin-bottom: 4px;
+}
+
+.tarjeta-titulo-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.tarjeta-titulo-acciones > .acciones {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tarjeta-titulo-descripcion {
+    padding: 12px 20px;
+    border-top: 1px solid var(--borde);
+    border-radius: 0 0 9px 9px;
+    background-color: var(--superficie);
+}
+
+body > .contenido-principal > .tarjeta.descripcion-seccion {
+    margin: 0;
+    padding: 10px 20px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    color: var(--texto-suave);
+    font-size: .9rem;
+    line-height: 1.5;
+}

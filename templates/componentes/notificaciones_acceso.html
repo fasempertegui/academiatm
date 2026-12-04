@@ -1,0 +1,7 @@
+{% if navegacion_app.mostrar_notificaciones %}
+<a class="{% if en_barra %}boton boton-utilidad boton-icono boton-chico barra-app-notificaciones{% if request.resolver_match.view_name == 'comunicaciones:notificaciones_lista' %} barra-app-notificaciones-activa{% endif %}{% else %}notificaciones-acceso{% endif %}" href="{% url 'comunicaciones:notificaciones_lista' %}" data-tooltip="Notificaciones{% if navegacion_app.notificaciones_no_leidas %}: {{ navegacion_app.notificaciones_no_leidas }} sin leer{% endif %}" aria-label="Notificaciones{% if navegacion_app.notificaciones_no_leidas %}: {{ navegacion_app.notificaciones_no_leidas }} sin leer{% endif %}"{% if request.resolver_match.view_name == 'comunicaciones:notificaciones_lista' %} aria-current="page"{% endif %}>
+    {% include "componentes/iconoir/campana.html" %}
+    <span class="{% if en_barra %}sidebar-solo-lector{% else %}notificaciones-acceso-texto{% endif %}">Notificaciones</span>
+    {% if navegacion_app.notificaciones_no_leidas %}<span class="notificaciones-contador" aria-hidden="true">{% if navegacion_app.notificaciones_no_leidas > 99 %}99+{% else %}{{ navegacion_app.notificaciones_no_leidas }}{% endif %}</span>{% endif %}
+</a>
+{% endif %}

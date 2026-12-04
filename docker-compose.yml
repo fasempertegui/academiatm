@@ -1,0 +1,177 @@
+name: atm
+
+x-entorno-archivo: &entorno_archivo
+  - path: .env
+    required: false
+
+x-entorno-aplicacion: &entorno_aplicacion
+  SECRET_KEY: "${SECRET_KEY:-}"
+  DEBUG: "${DEBUG:-1}"
+  ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+  CSRF_TRUSTED_ORIGINS: "${CSRF_TRUSTED_ORIGINS:-}"
+  SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-}"
+  CSRF_COOKIE_SECURE: "${CSRF_COOKIE_SECURE:-}"
+  SECURE_SSL_REDIRECT: "${SECURE_SSL_REDIRECT:-}"
+  USAR_PROXY_HTTPS: "${USAR_PROXY_HTTPS:-}"
+  DB_NAME: "${DB_NAME:-atm}"
+  DB_USER: "${DB_USER:-atm}"
+  DB_PASSWORD: "${DB_PASSWORD:-atm_dev}"
+  DB_HOST: "${DB_HOST:-db}"
+  DB_PORT: "${DB_PORT:-5432}"
+  CELERY_BROKER_URL: "${CELERY_BROKER_URL:-redis://redis:6379/0}"
+  REDIS_LIMITES_URL: "${REDIS_LIMITES_URL:-redis://redis:6379/1}"
+  CUENTAS_LIMPIEZA_HABILITADA: "${CUENTAS_LIMPIEZA_HABILITADA:-0}"
+  NOTIFICACIONES_TAREAS_PROGRAMADAS_HABILITADAS: "${NOTIFICACIONES_TAREAS_PROGRAMADAS_HABILITADAS:-1}"
+  EMAILS_SIMULACION: "${EMAILS_SIMULACION:-1}"
+  EMAILS_SIMULACION_HOST: "${EMAILS_SIMULACION_HOST:-mailpit}"
+  EMAILS_SIMULACION_PORT: "${EMAILS_SIMULACION_PORT:-1025}"
+  EMAILS_HABILITADOS: "${EMAILS_HABILITADOS:-0}"
+  EMAILS_ENTREGA_EXTERNA_HABILITADA: "${EMAILS_ENTREGA_EXTERNA_HABILITADA:-0}"
+  EMAILS_URL_PUBLICA: "${EMAILS_URL_PUBLICA:-http://localhost:8000}"
+  EMAIL_BACKEND: "${EMAIL_BACKEND:-django.core.mail.backends.locmem.EmailBackend}"
+  DEFAULT_FROM_EMAIL: "${DEFAULT_FROM_EMAIL:-Academia TM <academia@localhost>}"
+  EMAIL_HOST: "${EMAIL_HOST:-localhost}"
+  EMAIL_PORT: "${EMAIL_PORT:-587}"
+  EMAIL_HOST_USER: "${EMAIL_HOST_USER:-}"
+  EMAIL_HOST_PASSWORD: "${EMAIL_HOST_PASSWORD:-}"
+  EMAIL_USE_TLS: "${EMAIL_USE_TLS:-1}"
+  EMAIL_USE_SSL: "${EMAIL_USE_SSL:-0}"
+  EMAIL_TIMEOUT: "${EMAIL_TIMEOUT:-30}"
+  GEOREF_API_URL: "${GEOREF_API_URL:-}"
+  GEOREF_TIMEOUT: "${GEOREF_TIMEOUT:-}"
+  GEOREF_SELECCION_MAX_AGE: "${GEOREF_SELECCION_MAX_AGE:-}"
+  GEOREF_FORMULARIO_MAX_AGE: "${GEOREF_FORMULARIO_MAX_AGE:-}"
+  MAPA_TESELAS_URL: "${MAPA_TESELAS_URL:-}"
+  MAPA_ATRIBUCION: "${MAPA_ATRIBUCION:-}"
+  MAPA_ZOOM_MAX: "${MAPA_ZOOM_MAX:-}"
+
+services:
+  web:
+    image: atm-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: atm_web
+    restart: unless-stopped
+    working_dir: /app
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: *entorno_archivo
+    environment: *entorno_aplicacion
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      inicializar:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  inicializar:
+    image: atm-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    command: python manage.py migrate --noinput
+    env_file: *entorno_archivo
+    environment: *entorno_aplicacion
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.30.4
+    container_name: atm_mailpit
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    volumes:
+      - mailpit_data:/data
+
+  redis:
+    image: redis:8-alpine
+    container_name: atm_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    image: atm-app
+    container_name: atm_worker
+    restart: unless-stopped
+    working_dir: /app
+    command: celery -A config worker --loglevel=${CELERY_LOGLEVEL:-INFO} --concurrency=${CELERY_CONCURRENCY:-2}
+    env_file: *entorno_archivo
+    environment: *entorno_aplicacion
+    volumes:
+      - .:/app
+    depends_on:
+      inicializar:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  beat:
+    image: atm-app
+    container_name: atm_beat
+    restart: unless-stopped
+    working_dir: /app
+    command: celery -A config beat --loglevel=${CELERY_LOGLEVEL:-INFO} --schedule=/var/lib/celery/celerybeat-schedule
+    env_file: *entorno_archivo
+    environment: *entorno_aplicacion
+    volumes:
+      - .:/app
+      - celery_schedule:/var/lib/celery
+    depends_on:
+      inicializar:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    container_name: atm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_NAME:-atm}"
+      POSTGRES_USER: "${DB_USER:-atm}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-atm_dev}"
+    ports:
+      - "${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  adminer:
+    image: adminer:latest
+    container_name: atm_adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mailpit_data:
+  postgres_data:
+  redis_data:
+  celery_schedule:

@@ -1,0 +1,36 @@
+.ayuda-contextual { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
+.ayuda-contextual-boton { display: inline-flex; align-items: center; justify-content: center; padding: 2px; border: 0; border-radius: 50%; background: transparent; color: var(--texto-suave); font: inherit; cursor: help; transition: background-color 140ms ease, color 140ms ease; }
+.ayuda-contextual-boton svg { display: block; width: 1em; height: 1em; flex-shrink: 0; }
+@media (hover: hover) {
+    .ayuda-contextual-boton:hover { background: var(--primario-suave); color: var(--primario); }
+}
+.ayuda-contextual-boton:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; border-radius: 50%; }
+.ayuda-contextual-texto { display: none; }
+.tooltip-visible {
+    position: fixed;
+    z-index: 1000;
+    display: block;
+    width: max-content;
+    max-width: min(280px, calc(100vw - 16px));
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: 10px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--sombra-flotante);
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+}
+@media print {
+    .tooltip-visible { display: none; }
+}
+.ayuda-contextual-texto dl { margin: 0; }
+.ayuda-contextual-texto dl > div + div { margin-top: 12px; }
+.ayuda-contextual-texto dt { color: var(--texto-suave); font-size: .8rem; }
+.ayuda-contextual-texto dd { margin: 2px 0 0; font-weight: 600; }

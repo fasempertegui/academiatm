@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load estados pestanas tablas static %}
+{% block titulo %}Reserva {{ reserva.numero }} | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/perfiles.css' %}"><link rel="stylesheet" href="{% static 'css/reservas-portal.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-reservas reserva-perfil{% endblock %}
+{% block contenido %}
+<article class="tarjeta perfil">
+    <header class="perfil-cabecera encabezado-geometrico encabezado-geometrico-reticula">
+        <div><p class="perfil-contexto">Reserva</p><div class="perfil-identidad"><h1>{{ reserva.numero }}</h1>{% include "componentes/badge_estado.html" with estado=reserva.evento.estado texto=reserva.evento.get_estado_display only %}</div></div>
+        <details class="perfil-menu" data-menu-contextual>
+    <summary class="boton boton-secundario" aria-expanded="false" aria-controls="reserva-menu-opciones">Acciones {% include "componentes/iconoir/mas-vertical.html" %}</summary>
+    <div class="perfil-menu-opciones" id="reserva-menu-opciones">
+        {% if pagina_finanzas %}<button type="button" data-abrir-movimientos aria-haspopup="dialog" aria-controls="movimientos-financieros">Ver movimientos ({{ pagina_finanzas.paginator.count }})</button>{% endif %}
+        <a href="{% url 'agenda:agenda' %}?sede={{ turno.cancha.sede_id }}&amp;cancha={{ turno.cancha_id }}&amp;fecha={{ turno.fecha|date:'Y-m-d' }}&amp;hora={{ turno.hora_inicio.hour }}">Ver turno en agenda</a>
+        <a href="{% url 'reservas:reserva_comprobante' reserva.pk %}">Ver comprobante</a>
+        {% if puede_gestionar %}<a href="{% url 'reservas:reserva_invitados' reserva.pk %}">Gestionar invitados</a>{% if reserva.es_con_membresia %}<button type="button" data-abrir-modal-url="{% url 'reservas:reserva_socios' reserva.pk %}">Actualizar socios</button>{% endif %}{% endif %}
+        {% if es_administrador and reserva.es_con_membresia and reserva.evento.estado == 'finalizado' and not reserva.resultado_corregido_en %}<button type="button" data-abrir-modal-url="{% url 'reservas:reserva_resultado' reserva.pk %}">{% if reserva.resultado_uso == 'sin_registrar' %}Registrar resultado{% else %}Corregir resultado{% endif %}</button>{% endif %}
+        {% if puede_finalizar %}<form method="post" action="{% url 'reservas:reserva_finalizar' reserva.pk %}" data-confirmar="¿Finalizar la reserva {{ reserva.numero }}? Se conservará su turno y su ocupación histórica." data-confirmar-titulo="Finalizar reserva" data-confirmar-boton="Finalizar reserva">{% csrf_token %}<button type="submit">Finalizar reserva</button></form>{% endif %}
+        {% if puede_anular %}<button class="perfil-menu-peligro" type="button" data-abrir-modal-url="{% url 'reservas:reserva_anular' reserva.pk %}">Anular reserva</button>{% elif not es_administrador and reserva.evento.estado == 'programado' %}<p class="reserva-menu-impedimento">{{ impedimento_anulacion }}</p>{% endif %}
+    </div>
+</details>
+    </header>
+    <div class="reserva-contenido" data-pestanas>
+        {% pestanas "Información de la reserva" modo="paneles" %}
+            <button type="button" class="pestana-boton" id="reserva-tab-detalles" role="tab" aria-controls="reserva-panel-detalles" data-pestana="detalles" aria-selected="{{ historial_financiero_abierto|yesno:'false,true' }}"{% if historial_financiero_abierto %} tabindex="-1"{% endif %}>Detalles</button>
+            <button type="button" class="pestana-boton" id="reserva-tab-invitados" role="tab" aria-controls="reserva-panel-invitados" data-pestana="invitados" aria-selected="false" tabindex="-1">Invitados</button>
+            <button type="button" class="pestana-boton" id="reserva-tab-pagos-movimientos" role="tab" aria-controls="reserva-panel-pagos-movimientos" data-pestana="pagos-movimientos" aria-selected="{{ historial_financiero_abierto|yesno:'true,false' }}"{% if not historial_financiero_abierto %} tabindex="-1"{% endif %}>Pagos y movimientos</button>
+            <button type="button" class="pestana-boton" id="reserva-tab-modalidad-uso" role="tab" aria-controls="reserva-panel-modalidad-uso" data-pestana="modalidad-uso" aria-selected="false" tabindex="-1">Modalidad y uso</button>
+        {% endpestanas %}
+
+        <div class="pestana-panel" id="reserva-panel-detalles" role="tabpanel" aria-labelledby="reserva-tab-detalles" tabindex="0" data-panel="detalles"{% if historial_financiero_abierto %} hidden{% endif %}>
+            <section class="perfil-seccion" aria-labelledby="reserva-datos-titulo">
+                <div class="perfil-titulo-con-ayuda">
+                    <h2 id="reserva-datos-titulo">Datos de la reserva</h2>
+                    <div class="ayuda-contextual">
+                        <button type="button" class="ayuda-contextual-boton" aria-label="Datos del registro" aria-describedby="reserva-datos-registro">
+                            {% include "componentes/iconoir/informacion.html" %}
+                        </button>
+                        <div class="ayuda-contextual-texto" id="reserva-datos-registro" role="tooltip">
+                            <dl>
+                                <div><dt>Fecha de registro</dt><dd>{{ reserva.evento.creado_en|date:"d/m/Y H:i" }}</dd></div>
+                                <div><dt>Registrada por</dt><dd>{{ reserva.evento.registrado_por }}</dd></div>
+                                {% if reserva.evento.estado == "anulado" %}
+                                <div><dt>Fecha de anulación</dt><dd>{{ reserva.evento.anulado_en|date:"d/m/Y H:i" }}</dd></div>
+                                <div><dt>Anulada por</dt><dd>{{ reserva.evento.anulado_por }}</dd></div>
+                                {% elif reserva.evento.estado == "finalizado" %}
+                                <div><dt>Fecha de finalización</dt><dd>{{ reserva.evento.finalizado_en|date:"d/m/Y H:i" }}</dd></div>
+                                {% endif %}
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                {% include "reservas/_datos_reserva.html" with reserva=reserva total=total mostrar_total=True mostrar_observaciones=True only %}
+            </section>
+
+            {% if reserva.evento.estado == "anulado" %}
+                <section class="perfil-seccion" aria-labelledby="reserva-motivo-titulo">
+                    <h2 id="reserva-motivo-titulo">Motivo de anulación</h2>
+                    <p class="perfil-observaciones">{{ reserva.evento.motivo_anulacion|linebreaksbr }}</p>
+                </section>
+            {% endif %}
+
+            {% if mi_invitacion %}
+                <section class="perfil-seccion">
+                    <h2>Tu participación</h2>
+                    {% include "reservas/_respuesta_invitacion.html" with invitacion=mi_invitacion %}
+                </section>
+            {% endif %}
+        </div>
+
+        <div class="pestana-panel" id="reserva-panel-invitados" role="tabpanel" aria-labelledby="reserva-tab-invitados" tabindex="0" data-panel="invitados" hidden>
+            {% if invitados %}
+                <div class="tabla-contenedor tabla-listado tabla-listado-sin-centrado tabla-embebida">
+                    <table aria-label="Invitados de la reserva">
+                        <thead>
+                            <tr><th scope="col">Persona</th><th scope="col">Respuesta</th><th scope="col">Condición aplicada</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for fila in invitados %}
+                            <tr>
+                                <td>
+                                    <strong>{{ fila.invitado.usuario }}</strong>
+                                    <span class="tabla-secundario">@{{ fila.invitado.usuario.username }}</span>
+                                </td>
+                                <td>{% indicador_estado "respuesta" fila.invitado.respuesta texto=fila.respuesta_texto %}</td>
+                                <td>{{ fila.invitado.get_condicion_aplicada_display }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="texto-secundario">Sin invitados</p>
+            {% endif %}
+        </div>
+
+        <div class="pestana-panel" id="reserva-panel-pagos-movimientos" role="tabpanel" aria-labelledby="reserva-tab-pagos-movimientos" tabindex="0" data-panel="pagos-movimientos"{% if not historial_financiero_abierto %} hidden{% endif %}>
+            {% include "caja/_situacion_financiera.html" with sin_titulo_financiero=True %}
+        </div>
+
+        <div class="pestana-panel" id="reserva-panel-modalidad-uso" role="tabpanel" aria-labelledby="reserva-tab-modalidad-uso" tabindex="0" data-panel="modalidad-uso" hidden>
+            {% tabla_datos etiqueta="Modalidad y uso" clases="reserva-tabla-modalidad" %}
+                <tr><th scope="row">Modalidad</th><td>{% if reserva.es_con_membresia %}Con membresía{% else %}Reserva normal{% endif %}</td></tr>
+                {% if reserva.es_con_membresia %}
+                <tr><th scope="row">Membresía aplicada</th><td>{{ reserva.membresia_usuario.membresia.nombre }}</td></tr>
+                <tr><th scope="row">Consumo del mes</th><td>{% if reserva.computa_hora_membresia %}Computa una hora{% else %}No computa una hora{% endif %}</td></tr>
+                <tr><th scope="row">Adicional por invitado</th><td>$ {{ reserva.precio_invitado_aplicado|floatformat:"2g" }}</td></tr>
+                <tr>
+                    <th scope="row">Resultado</th>
+                    <td>
+                        {{ reserva.get_resultado_uso_display }}
+                        {% if es_administrador and reserva.resultado_registrado_en %}
+                        <span class="ayuda-contextual">
+                            <button type="button" class="ayuda-contextual-boton" aria-label="Historia del resultado" aria-describedby="reserva-historia-resultado">
+                                {% include "componentes/iconoir/informacion.html" %}
+                            </button>
+                            <span class="ayuda-contextual-texto" id="reserva-historia-resultado" role="tooltip">
+                                <dl>
+                                    <div><dt>Registrado por</dt><dd>{{ reserva.resultado_registrado_por }}</dd></div>
+                                    <div><dt>Fecha de registro</dt><dd>{{ reserva.resultado_registrado_en|date:"d/m/Y H:i" }}</dd></div>
+                                    {% if reserva.resultado_original %}
+                                    <div><dt>Resultado original</dt><dd>{{ reserva.resultado_original_texto }}</dd></div>
+                                    <div><dt>Corregido por</dt><dd>{{ reserva.resultado_corregido_por }}</dd></div>
+                                    <div><dt>Fecha de corrección</dt><dd>{{ reserva.resultado_corregido_en|date:"d/m/Y H:i" }}</dd></div>
+                                    <div><dt>Motivo de corrección</dt><dd>{{ reserva.motivo_correccion_resultado|linebreaksbr }}</dd></div>
+                                    {% endif %}
+                                </dl>
+                            </span>
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if reserva.resultado_original %}<tr><th scope="row">Resultado original</th><td>{{ reserva.resultado_original_texto }}</td></tr>{% endif %}
+                {% endif %}
+            {% endtabla_datos %}
+        </div>
+    </div>
+</article>
+{% include "caja/_modal_movimientos.html" %}
+{% endblock %}

@@ -1,0 +1,102 @@
+{% with detalle=agenda.detalle %}
+    {% if detalle.es_invitado %}
+        <h2>Tu invitación ({{ detalle.reserva.numero }})</h2>
+        <p>{{ detalle.cancha.nombre }}, {{ detalle.fecha|date:"d/m/Y" }} a las {{ detalle.hora|time:"H:i" }}</p>
+        <a class="boton boton-secundario" href="{% url 'reservas:reserva_detalle' detalle.reserva.pk %}">Ver mi invitación</a>
+    {% elif detalle %}
+        {% include "agenda/_cabecera_turno.html" %}
+        {% if not detalle.evento %}<div class="agenda-creaciones">{% endif %}
+        {% if detalle.reserva %}
+            {% if detalle.puede_finalizar %}
+                <form class="agenda-formulario" method="post" action="{{ agenda.url_seleccion }}" data-confirmar="¿Finalizar la reserva {{ detalle.reserva.numero }}? Su turno y ocupación histórica se conservan." data-confirmar-titulo="Finalizar reserva" data-confirmar-boton="Finalizar reserva">
+                    {% csrf_token %}<input type="hidden" name="accion" value="finalizar"><input type="hidden" name="reserva" value="{{ detalle.reserva.pk }}">
+                    <button class="agenda-opcion" type="submit">
+                        {% include "agenda/_opcion_turno.html" with tipo="finalizar" titulo="Finalizar reserva" descripcion="Marcá la reserva como finalizada" only %}
+                    </button>
+                </form>
+            {% endif %}
+        {% elif detalle.clase %}
+            {% if detalle.datos_clase.puede_finalizar %}
+                <form class="agenda-formulario" method="post" action="{% url 'clases:clase_finalizar' detalle.clase.pk %}" data-confirmar="¿Finalizar la clase {{ detalle.clase.pk }}? Se conservan el turno y las asignaciones. La asistencia no se modifica." data-confirmar-titulo="Finalizar clase" data-confirmar-boton="Finalizar clase">
+                    {% csrf_token %}
+                    <button class="agenda-opcion" type="submit">
+                        {% include "agenda/_opcion_turno.html" with tipo="finalizar" titulo="Finalizar clase" descripcion="Marcá la clase como finalizada" only %}
+                    </button>
+                </form>
+            {% endif %}
+        {% elif detalle.ocupado_por_tercero %}
+            <p class="agenda-impedimento">Este turno no está disponible.</p>
+        {% elif detalle.puede_reservar %}
+            <a class="agenda-opcion" href="{{ detalle.url_crear_reserva }}">{% include "agenda/_opcion_turno.html" with tipo="reserva" titulo="Nueva reserva" descripcion="Elegí organizador y modalidad" only %}</a>
+        {% elif not detalle.evento %}
+            <p class="agenda-impedimento">{{ detalle.impedimento }}</p>
+        {% endif %}
+
+        {% if detalle.puede_crear_clase %}
+            <a class="agenda-opcion" href="{{ detalle.url_crear_clase }}">
+                {% include "agenda/_opcion_turno.html" with tipo="clase" titulo="Crear clase" descripcion="Asigná profesores y participantes al turno" only %}
+            </a>
+        {% endif %}
+        {% if not detalle.evento %}</div>{% endif %}
+
+        {% if detalle.puede_anular_clase or detalle.puede_bloquear_clase %}
+            <div class="agenda-opciones-evento">
+                {% if detalle.puede_anular_clase %}
+                    <button class="agenda-opcion agenda-opcion-anular" type="button" data-abrir-modal-url="{{ detalle.url_anular_clase }}">
+                        {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular y liberar" descripcion="Cancelá el evento y dejá el turno disponible" only %}
+                    </button>
+                {% endif %}
+                {% if detalle.puede_bloquear_clase %}
+                    <button class="agenda-opcion agenda-opcion-anular" type="button" data-abrir-modal-url="{{ detalle.url_bloquear_clase }}">
+                        {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular y bloquear" descripcion="Cancelá el evento y marcá el turno como no disponible" only %}
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if detalle.puede_anular or detalle.puede_liberar_bloqueo or detalle.puede_bloquear %}
+            <div{% if detalle.bloqueo or detalle.reserva %} class="agenda-opciones-evento"{% elif not detalle.evento %} class="agenda-bloquear-turno"{% endif %}>
+                {% if detalle.puede_anular %}
+                    <button class="agenda-opcion agenda-opcion-anular" type="button" data-abrir-modal-url="{{ detalle.url_anular_reserva }}">
+                        {% if es_administrador %}
+                            {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular y liberar" descripcion="Cancelá el evento y dejá el turno disponible" only %}
+                        {% else %}
+                            {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular reserva" descripcion="Cancelá el evento y dejá el turno disponible" only %}
+                        {% endif %}
+                    </button>
+                {% endif %}
+                {% if detalle.puede_liberar_bloqueo %}
+                    <button class="agenda-opcion agenda-opcion-anular" type="button" data-abrir-modal-url="{{ detalle.url_liberar_bloqueo }}">
+                        {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular y liberar" descripcion="Cancelá el bloqueo y dejá el turno disponible" only %}
+                    </button>
+                {% endif %}
+                {% if detalle.puede_bloquear %}
+                    <button class="agenda-opcion {% if detalle.reserva %}agenda-opcion-anular{% else %}agenda-opcion-bloqueo{% endif %}" type="button" data-abrir-modal-url="{{ detalle.url_bloquear }}">
+                        {% if detalle.reserva %}
+                            {% include "agenda/_opcion_turno.html" with tipo="anular" titulo="Anular y bloquear" descripcion="Cancelá el evento y marcá el turno como no disponible" only %}
+                        {% else %}
+                            {% include "agenda/_opcion_turno.html" with tipo="bloqueo" titulo="Bloquear turno" descripcion="Marcá este turno como no disponible" only %}
+                        {% endif %}
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if detalle.bloqueo or detalle.reserva or detalle.clase %}
+            <div class="agenda-ver-evento">
+                <a class="agenda-opcion" href="{% if detalle.bloqueo %}{% url 'agenda:bloqueo_detalle' detalle.bloqueo.pk %}{% elif detalle.reserva %}{% url 'reservas:reserva_detalle' detalle.reserva.pk %}{% else %}{% url 'clases:clase_detalle' detalle.clase.pk %}{% endif %}">
+                    {% include "agenda/_opcion_turno.html" with tipo="detalle" titulo="Ver detalle completo" descripcion="Consultá todos los datos de este evento" only %}
+                </a>
+            </div>
+        {% endif %}
+        {% if detalle.anulados %}
+            <div class="agenda-ver-evento agenda-ver-anulados">
+                <a class="agenda-opcion" href="{{ agenda.url_historial }}" data-agenda-vista>
+                    {% include "agenda/_opcion_turno.html" with tipo="historial" titulo="Ver eventos anulados" descripcion="Consultá las anulaciones de este turno" only %}
+                </a>
+            </div>
+        {% endif %}
+    {% else %}
+        <h2>Elegí un turno</h2><p class="agenda-impedimento">Seleccioná una celda para consultar su detalle y las acciones disponibles.</p>
+    {% endif %}
+{% endwith %}

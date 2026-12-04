@@ -1,0 +1,51 @@
+{% load static %}
+<header class="barra-app" id="barra-app">
+    <div class="barra-app-izquierda">
+        <button type="button" class="boton boton-utilidad boton-icono boton-chico barra-app-alternar" id="sidebar-alternar" aria-label="Ocultar barra lateral" aria-controls="sidebar" aria-expanded="true" data-tooltip="Ocultar barra lateral">
+            <svg class="sidebar-icono" aria-hidden="true" width="20" height="20"><use href="{% static 'img/navegacion.svg' %}#plegar"/></svg>
+        </button>
+        {% if navegacion_app.seccion_actual %}
+            <span class="barra-app-contexto">
+                <span class="barra-app-separador" aria-hidden="true"></span>
+                <span class="barra-app-titulo">{{ navegacion_app.seccion_actual }}</span>
+            </span>
+        {% endif %}
+    </div>
+    <div class="barra-app-derecha">
+        {% include "componentes/notificaciones_acceso.html" with en_barra=True %}
+        <form class="barra-app-salir" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="barra-app-salir-boton" type="submit" aria-label="Cerrar sesión">
+                <svg class="sidebar-icono" aria-hidden="true" width="18" height="18"><use href="{% static 'img/navegacion.svg' %}#salir"/></svg>
+                <span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+</header>
+<button type="button" class="sidebar-fondo" id="sidebar-fondo" aria-label="Cerrar navegación" tabindex="-1" hidden></button>
+<aside class="sidebar" id="sidebar" aria-label="Navegación de Academia TM">
+    <div class="sidebar-cabecera">
+        <a class="sidebar-marca" href="{% url 'inicio' %}" aria-label="Academia TM · Inicio"><img src="{% static 'img/logo.png' %}" width="36" height="36" alt=""><span class="sidebar-texto">Academia TM</span></a>
+        <button type="button" class="boton boton-utilidad boton-icono boton-chico sidebar-cerrar" id="sidebar-cerrar" aria-label="Cerrar navegación">
+            {% include "componentes/iconoir/cruz.html" %}
+        </button>
+    </div>
+    <div class="sidebar-contenido" id="sidebar-contenido">
+        {% if navegacion_app.mostrar_perfil %}
+            <a class="sidebar-perfil{% if navegacion_app.perfil_activo %} sidebar-perfil-activo{% endif %}" href="{% url 'usuarios:usuario_detalle' request.user.pk %}" data-tooltip="Mi perfil"{% if navegacion_app.perfil_activo %} aria-current="page"{% endif %}>
+                <span class="sidebar-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|slice:':1'|upper }}{{ request.user.last_name|slice:':1'|upper }}</span>
+                <span class="sidebar-perfil-datos sidebar-texto"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>@{{ request.user.username }}</small></span>
+                <svg class="sidebar-icono sidebar-perfil-chevron" aria-hidden="true" width="16" height="16"><use href="{% static 'img/navegacion.svg' %}#chevron"/></svg>
+                <span class="sidebar-solo-lector">Mi perfil</span>
+            </a>
+        {% endif %}
+        <nav class="sidebar-destinos" aria-label="Navegación principal">
+            {% for grupo in navegacion_app.grupos %}
+                <section class="sidebar-grupo" aria-labelledby="sidebar-grupo-{{ grupo.codigo }}">
+                    <h2 class="sidebar-grupo-titulo" id="sidebar-grupo-{{ grupo.codigo }}">{{ grupo.titulo }}</h2>
+                    {% for item in grupo.items %}{% include "componentes/navegacion_enlace.html" with item=item only %}{% endfor %}
+                </section>
+            {% endfor %}
+        </nav>
+    </div>
+</aside>

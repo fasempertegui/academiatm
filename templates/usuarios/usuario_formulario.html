@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Nuevo usuario | Academia TM{% endblock %}
+
+{% block clase_contenido %}contenido-usuarios{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta tarjeta-formulario tarjeta-formulario-usuario">
+    <h1 id="titulo-nuevo-usuario">Nuevo usuario</h1>
+    <p class="nota-campo nota-campo-ambar">Todos los campos son obligatorios</p>
+    <form method="post" aria-labelledby="titulo-nuevo-usuario" novalidate data-nombre-usuario-url="{% url 'nombre_usuario_disponible' %}">
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+            <div class="mensaje mensaje-error">
+                {{ formulario.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="usuario-campos">
+        {% for campo in formulario %}
+            {% if campo.name == "observaciones" %}
+                {% include "componentes/observaciones_opcionales.html" with campo=campo %}
+            {% else %}
+                <div class="grupo-campo{% if campo.name == 'nombre' or campo.name == 'apellido' %} usuario-campo-mitad{% endif %}">
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+                    {% if campo.name == "contrasena" %}
+                        <div class="campo-con-boton">
+                            {{ campo }}
+                            <button
+                                class="boton boton-primario boton-icono"
+                                type="button"
+                                data-sugerir-contrasena
+                                data-url="{% url 'usuarios:usuario_sugerir_contrasena' %}"
+                                aria-label="Sugerir contraseña"
+                                data-tooltip="Sugerir contraseña"
+                            ><img src="{% static 'img/brillos.svg' %}" alt="" width="28" height="28"></button>
+                        </div>
+                        <p class="error-campo" data-error-contrasena hidden></p>
+                    {% else %}
+                        {{ campo }}
+                    {% endif %}
+                    {% if campo.help_text %}
+                        <small class="nota-campo">{{ campo.help_text }}</small>
+                    {% endif %}
+                    {% for error in campo.errors %}
+                        <p class="error-campo">{{ error }}</p>
+                    {% endfor %}
+                    {% if campo.name == "nombre_usuario" %}
+                        <p class="error-campo" data-error-nombre-usuario hidden></p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        </div>
+
+        <div class="acciones-formulario">
+            <a class="boton boton-secundario" href="{% url 'usuarios:usuario_lista' %}">Cancelar</a>
+            <button class="boton boton-primario" type="submit">Crear usuario</button>
+        </div>
+    </form>
+</section>
+<script src="{% static 'js/usuario-sugerencias.js' %}" defer></script>
+{% endblock %}

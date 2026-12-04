@@ -1,0 +1,40 @@
+{% extends "autenticacion/base_acceso.html" %}
+{% block titulo %}Crear una cuenta | Academia TM{% endblock %}
+{% block clase_acceso %}acceso--dividido acceso--registro{% endblock %}
+
+{% block acceso_contenido %}
+<p class="acceso-cuenta">¿Ya tenés una cuenta? <a href="{% url 'login' %}">Iniciá sesión</a></p>
+<h1 id="acceso-titulo">Crear una cuenta</h1>
+<p class="acceso-intro">Tu usuario se genera automáticamente y te lo mostramos al terminar.</p>
+
+<form class="acceso-formulario" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="acceso-error acceso-alerta" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="acceso-campos">
+        {% include "componentes/campo_acceso.html" with campo=form.nombre %}
+        {% include "componentes/campo_acceso.html" with campo=form.apellido %}
+        {% include "componentes/campo_acceso.html" with campo=form.fecha_nacimiento %}
+        {% include "componentes/campo_acceso.html" with campo=form.celular_contacto %}
+        {% include "componentes/campo_acceso.html" with campo=form.email ancho_completo=True %}
+        {% include "componentes/campo_acceso.html" with campo=form.contrasena %}
+        {% include "componentes/campo_acceso.html" with campo=form.confirmar_contrasena %}
+    </div>
+
+    <div class="acceso-campo acceso-aceptacion{% if form.acepta_terminos.errors %} acceso-campo--error{% endif %}">
+        <label class="acceso-check">
+            {{ form.acepta_terminos }}
+            <span>Acepto la <a href="{% url 'privacidad' %}" target="_blank" rel="noopener">Política de privacidad</a> y los <a href="{% url 'terminos' %}" target="_blank" rel="noopener">Términos y condiciones</a>.</span>
+        </label>
+        {% for error in form.acepta_terminos.errors %}
+            <p class="acceso-error" id="acepta-terminos-error" role="alert">{{ error }}</p>
+        {% endfor %}
+    </div>
+
+    <button class="boton boton-primario" type="submit">Registrarse</button>
+</form>
+{% endblock %}

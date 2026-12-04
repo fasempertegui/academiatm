@@ -1,0 +1,1022 @@
+.agenda-detalle-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.agenda-titulo-fecha {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) auto;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.agenda-titulo-fecha .agenda-sede {
+    justify-self: start;
+}
+
+.agenda-controles-grilla {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: end;
+}
+
+.agenda-controles-grilla .boton {
+    line-height: 1rem;
+}
+
+.agenda-fecha-consultada {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: .35em;
+    font-size: 1.1rem;
+    white-space: nowrap;
+}
+
+.agenda-fecha-consultada h2 {
+    margin: 0;
+    font-size: inherit;
+}
+
+.agenda-fecha-consultada .ayuda-contextual-boton {
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: var(--primario);
+    color: var(--superficie);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.agenda-fecha-consultada .ayuda-contextual-boton > span {
+    font-size: .75em;
+}
+
+#agenda-fecha-aviso > span {
+    display: block;
+}
+
+.agenda-sede-inactiva {
+    grid-column: 1 / -1;
+}
+
+.agenda-selector-fecha {
+    width: min(340px, calc(100% - 24px));
+    padding: 16px;
+    overflow: auto;
+    border-radius: 10px;
+}
+
+.agenda-selector-fecha h2 {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+}
+
+.agenda-selector-fecha .flatpickr-calendar {
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.agenda-selector-fecha .flatpickr-calendar,
+.agenda-selector-fecha .flatpickr-rContainer,
+.agenda-selector-fecha .flatpickr-days,
+.agenda-selector-fecha .dayContainer {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+
+.agenda-selector-fecha .flatpickr-day.selected,
+.agenda-selector-fecha .flatpickr-day.selected:hover,
+.agenda-selector-fecha .flatpickr-day.selected:focus {
+    border-color: var(--primario);
+    background: var(--primario);
+    color: var(--superficie);
+}
+
+.agenda-selector-fecha .flatpickr-day:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: -2px;
+}
+
+.agenda-selector-fecha .flatpickr-day.selected:focus-visible {
+    outline-color: var(--superficie);
+    outline-offset: -4px;
+}
+
+.agenda-selector-fecha form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.agenda-distribucion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: var(--espacio-componentes);
+    align-items: start;
+}
+
+.agenda-grilla {
+    container-type: inline-size;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+}
+
+@container (max-width: 560px) {
+    .agenda-titulo-fecha {
+        column-gap: 8px;
+        padding-inline: 10px;
+    }
+
+    .agenda-dia-semana {
+        display: none;
+    }
+
+    .agenda-fecha-consultada {
+        font-size: .95rem;
+    }
+}
+
+@container (max-width: 480px) {
+    .agenda-titulo-fecha {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 10px;
+        padding-inline: 10px;
+    }
+
+    .agenda-fecha-consultada {
+        justify-self: end;
+    }
+
+    .agenda-controles-grilla {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+}
+
+.agenda-grilla > .estado-vacio {
+    margin: 0;
+    padding: 20px;
+}
+
+.agenda-tabla-contenedor {
+    overflow-x: auto;
+    border-radius: 0 0 9px 9px;
+}
+
+.agenda-tabla {
+    width: 100%;
+    min-width: max(300px, calc(var(--agenda-columnas) * 120px + 58px));
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.agenda-tabla th {
+    padding: 12px 5px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--texto-suave);
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.agenda-tabla th:first-child {
+    width: 58px;
+}
+
+.agenda-tabla tbody th {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.agenda-tabla td {
+    height: 66px;
+    padding: 4px;
+    vertical-align: top;
+    border-left: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde);
+}
+
+.agenda-tabla tr:last-child td,
+.agenda-tabla tr:last-child th {
+    border-bottom: 0;
+}
+
+.agenda-tabla tbody tr:hover {
+    background: transparent;
+}
+
+.agenda-turno {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    height: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    text-align: left;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.agenda-tabla .agenda-turno {
+    position: relative;
+    padding-right: 30px;
+}
+
+.agenda-tabla .indicador-estado {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+}
+
+.agenda-historial {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    cursor: help;
+}
+
+.agenda-historial-lista {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    font-size: .85rem;
+}
+
+.agenda-historial-lista li {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.agenda-historial-lista .agenda-turno-anulado {
+    position: relative;
+    height: auto;
+    padding: 10px 30px 10px 12px;
+    color: var(--texto);
+}
+
+.agenda-anulado-flecha {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--texto-suave);
+    font-size: 1.25rem;
+}
+
+.agenda-turno-anulado:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: -2px;
+}
+
+.agenda-turno-anulado .agenda-tipo {
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.agenda-turno-anulado .agenda-nombre {
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--texto-suave);
+}
+
+a.agenda-turno:not(.agenda-turno-anulado):hover {
+    background-color: var(--agenda-evento-fondo, var(--primario-suave));
+}
+
+.agenda-turno-clase,
+.agenda-resumen-clase {
+    --agenda-evento-fondo: var(--agenda-clase-fondo);
+    --agenda-evento-texto: var(--agenda-clase-texto);
+}
+
+.agenda-turno-reserva,
+.agenda-resumen-reserva {
+    --agenda-evento-fondo: var(--agenda-reserva-fondo);
+    --agenda-evento-texto: var(--agenda-reserva-texto);
+}
+
+.agenda-turno-ocupado,
+.agenda-resumen-ocupado,
+.agenda-turno-bloqueo,
+.agenda-resumen-bloqueo {
+    --agenda-evento-fondo: var(--estado-inactivo-fondo);
+    --agenda-evento-texto: var(--texto-suave);
+}
+
+.agenda-turno-clase,
+.agenda-turno-reserva,
+.agenda-turno-ocupado,
+.agenda-turno-bloqueo {
+    background-color: var(--agenda-evento-fondo);
+    border-color: var(--agenda-evento-texto);
+    color: var(--agenda-evento-texto);
+}
+
+.agenda-turno-pasado:not(.agenda-turno-seleccionado) {
+    color: var(--texto);
+}
+
+.agenda-tipo {
+    font-size: .75rem;
+}
+
+.agenda-nombre {
+    font-weight: 600;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.agenda-turno-libre,
+.agenda-turno-cerrado,
+.agenda-fuera-rango {
+    color: var(--texto-suave);
+}
+
+.agenda-turno-cerrado,
+.agenda-fuera-rango {
+    font-size: .75rem;
+}
+
+.agenda-fuera-rango {
+    display: block;
+    padding: 8px;
+}
+
+.agenda-mas {
+    display: none;
+}
+
+.agenda-turno-libre:hover .agenda-mas,
+.agenda-turno-libre:focus-visible .agenda-mas {
+    display: inline;
+}
+
+.agenda-turno-pasado {
+    opacity: .8;
+}
+
+.agenda-turno-seleccionado {
+    box-shadow: inset 0 0 0 2px var(--primario);
+    opacity: 1;
+}
+
+.agenda-turno:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: -4px;
+    opacity: 1;
+}
+
+.agenda-tabla .agenda-hora-actual {
+    vertical-align: middle;
+    padding: 6px 2px;
+    color: var(--texto-inverso);
+    background: var(--primario);
+}
+
+.agenda-ahora,
+.agenda-anotacion {
+    display: block;
+    margin-top: 3px;
+    font-size: .7rem;
+    font-weight: 400;
+}
+
+.agenda-tabla thead th {
+    background: var(--primario-suave);
+    color: var(--primario);
+}
+
+.agenda-tabla .agenda-pausa td {
+    height: auto;
+    padding: 6px;
+    border-left: 0;
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: .75rem;
+    background: var(--fondo);
+}
+
+.agenda-detalle {
+    position: sticky;
+    top: 16px;
+    padding: 18px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.agenda-detalle h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.agenda-detalle .boton:not(.boton-icono) {
+    width: 100%;
+}
+
+.agenda-detalle-cabecera {
+    align-items: flex-start;
+}
+
+.agenda-resumen-seleccion {
+    min-width: 0;
+}
+
+.agenda-resumen-tarjeta {
+    padding: 16px;
+    border-radius: 10px;
+    background-color: var(--agenda-evento-fondo, var(--primario));
+    color: var(--agenda-evento-texto, var(--texto-inverso));
+}
+
+.agenda-detalle-cabecera.agenda-resumen-tarjeta p {
+    color: var(--agenda-evento-texto, var(--texto-inverso));
+}
+
+.agenda-resumen-tarjeta .agenda-cerrar {
+    color: var(--agenda-evento-texto, var(--texto-inverso));
+    background: transparent;
+    border-color: transparent;
+}
+
+.agenda-detalle-cabecera p,
+.agenda-impedimento,
+.agenda-observaciones {
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.agenda-detalle-cabecera p {
+    margin: 4px 0 0;
+}
+
+.agenda-datos {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0;
+    font-size: .85rem;
+}
+
+.agenda-datos div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.agenda-datos dt {
+    color: var(--texto-suave);
+}
+
+.agenda-datos dd {
+    margin: 0;
+    text-align: right;
+}
+
+.agenda-detalle-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agenda-detalle-titulo h2 {
+    white-space: nowrap;
+}
+
+.agenda-detalle-titulo .badge-estado {
+    min-width: 0;
+    padding-inline: 8px;
+}
+
+.agenda-acciones,
+.agenda-formulario {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.agenda-formulario .grupo-campo {
+    margin-bottom: 0;
+}
+
+[data-agenda-detalle] .clase-observaciones-edicion {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+[data-agenda-detalle] .clase-agregar-observaciones {
+    justify-content: flex-start;
+    padding-inline: 0;
+    text-align: left;
+}
+
+.agenda-formulario-acciones {
+    display: grid;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
+}
+
+.agenda-precio {
+    margin: 0;
+    font-weight: 600;
+}
+
+.agenda-desplegable {
+    margin-top: 16px;
+    border-top: 1px solid var(--borde);
+    padding-top: 16px;
+}
+
+.agenda-detalle-cabecera + .agenda-desplegable {
+    margin-top: 12px;
+    border-top: 0;
+    padding-top: 0;
+}
+
+.agenda-bloquear-turno {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.agenda-desplegable summary {
+    cursor: pointer;
+}
+
+.agenda-acciones-anulacion {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    border-top: 1px solid var(--borde);
+    padding-top: 16px;
+}
+
+.agenda-acciones-anulacion .agenda-desplegable {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+}
+
+.agenda-leyenda {
+    display: flex;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin-top: var(--espacio-componentes);
+    color: var(--texto-suave);
+    font-size: .8rem;
+    padding: 12px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+}
+
+.agenda-leyenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.agenda-leyenda i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.agenda-leyenda .agenda-leyenda-reserva {
+    background: var(--agenda-reserva-texto);
+}
+
+.agenda-leyenda .agenda-leyenda-bloqueo,
+.agenda-leyenda .agenda-leyenda-ocupado {
+    background: var(--texto-suave);
+}
+
+.agenda-leyenda .agenda-leyenda-clase {
+    background: var(--agenda-clase-texto);
+}
+
+@media (max-width: 900px) {
+    .agenda-distribucion {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .agenda-detalle {
+        position: static;
+    }
+}
+
+@media (max-width: 560px) {
+    .agenda-turno {
+        padding: 5px;
+    }
+}
+
+.agenda-ahora[hidden] {
+    display: none;
+}
+
+.agenda-tabla caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.agenda-aviso {
+    margin: 0 0 12px;
+    color: var(--texto-suave);
+    font-size: .85rem;
+}
+
+.agenda-aviso[hidden] {
+    display: none;
+}
+
+.agenda-detalle [hidden] { display: none; }
+
+.agenda-resumen-compacto {
+    --resumen-texto-secundario: var(--agenda-evento-texto, var(--primario-medio));
+    position: relative;
+    display: block;
+    padding: 16px 18px;
+    border-radius: 10px;
+}
+
+.agenda-resumen-compacto .agenda-resumen-estado {
+    padding-inline-end: 32px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--resumen-texto-secundario);
+}
+
+.agenda-resumen-compacto p.agenda-resumen-horario {
+    margin-top: 8px;
+    font-size: clamp(28px, 2.3vw, 32px);
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--agenda-evento-texto, var(--texto-inverso));
+}
+
+.agenda-resumen-compacto p.agenda-resumen-cancha {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--resumen-texto-secundario);
+}
+
+.agenda-resumen-compacto .agenda-cerrar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+@media (hover: hover) {
+    .agenda-resumen-tarjeta .agenda-cerrar:hover {
+        background: var(--realce-inverso);
+        color: var(--acento);
+    }
+}
+
+.agenda-resumen-tarjeta .agenda-cerrar:active {
+    background: color-mix(in srgb, var(--texto-inverso) 18%, transparent);
+    color: var(--acento);
+}
+
+.agenda-resumen-tarjeta .agenda-cerrar:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+.agenda-creaciones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.agenda-creaciones > .agenda-desplegable,
+.agenda-creaciones > .agenda-acciones {
+    min-width: 0;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.agenda-creaciones > :only-child,
+.agenda-creaciones > :not([data-agenda-opcion-creacion]),
+.agenda-creaciones > details[open] {
+    grid-column: 1 / -1;
+}
+
+.agenda-opcion {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    color: var(--texto);
+    text-align: left;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+}
+
+.agenda-opcion::-webkit-details-marker {
+    display: none;
+}
+
+.agenda-opcion:hover {
+    background: var(--primario-suave);
+}
+
+.agenda-opcion:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+}
+
+.agenda-opcion > svg {
+    color: var(--primario);
+}
+
+.agenda-opcion-textos {
+    min-width: 0;
+}
+
+.agenda-opcion-titulo,
+.agenda-opcion-descripcion {
+    display: block;
+}
+
+.agenda-opcion-titulo {
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.agenda-opcion-descripcion {
+    margin-top: 2px;
+    color: var(--texto-suave);
+    font-size: .8rem;
+    line-height: 1.4;
+}
+
+.agenda-opcion-flecha {
+    color: var(--texto-suave);
+    font-size: 1.5rem;
+    text-align: right;
+}
+
+.agenda-bloquear-turno {
+    margin-top: 4px;
+}
+
+.agenda-opcion-bloqueo > svg {
+    color: var(--advertencia);
+}
+
+.agenda-opcion-anular:hover {
+    background: var(--peligro-suave);
+}
+
+.agenda-opcion-bloqueo:hover {
+    background: var(--advertencia-suave);
+}
+
+.agenda-opciones-evento,
+.agenda-ver-evento {
+    margin-top: 12px;
+}
+
+.agenda-ver-anulados {
+    padding-top: 12px;
+    border-top: 1px solid var(--borde);
+}
+
+.agenda-opciones-evento > .agenda-desplegable {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.agenda-opciones-evento + .agenda-ver-evento {
+    margin-top: 4px;
+}
+
+.agenda-opcion-anular > svg {
+    color: var(--peligro);
+}
+
+.agenda-resumen-compacto .agenda-resumen-etiqueta {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding-inline-end: 32px;
+    color: var(--resumen-texto-secundario);
+}
+
+.agenda-estado-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 4px;
+    cursor: help;
+}
+
+.agenda-estado-icono:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.agenda-resumen-personas {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--agenda-evento-texto, var(--borde-inverso));
+    font-size: 14px;
+}
+
+.agenda-resumen-personas span {
+    color: var(--resumen-texto-secundario);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+button.agenda-opcion {
+    border: 0;
+    background: transparent;
+    font: inherit;
+}
+
+button.agenda-opcion:hover {
+    background: var(--primario-suave);
+}
+
+.agenda-opciones-evento {
+    display: grid;
+    gap: 4px;
+}
+
+.agenda-resumen-clase,
+.agenda-resumen-reserva,
+.agenda-resumen-ocupado,
+.agenda-resumen-bloqueo {
+    box-shadow: inset 0 0 0 1px var(--agenda-evento-texto);
+}
+
+@media (hover: hover) {
+    .agenda-resumen-clase .agenda-cerrar:hover,
+    .agenda-resumen-reserva .agenda-cerrar:hover,
+    .agenda-resumen-ocupado .agenda-cerrar:hover,
+    .agenda-resumen-bloqueo .agenda-cerrar:hover {
+        background: color-mix(in srgb, var(--agenda-evento-texto) 12%, transparent);
+        color: var(--agenda-evento-texto);
+    }
+}
+
+.agenda-resumen-clase .agenda-cerrar:active,
+.agenda-resumen-reserva .agenda-cerrar:active,
+.agenda-resumen-ocupado .agenda-cerrar:active,
+.agenda-resumen-bloqueo .agenda-cerrar:active {
+    background: color-mix(in srgb, var(--agenda-evento-texto) 18%, transparent);
+    color: var(--agenda-evento-texto);
+}
+
+.agenda-resumen-clase .agenda-cerrar:focus-visible,
+.agenda-resumen-reserva .agenda-cerrar:focus-visible,
+.agenda-resumen-ocupado .agenda-cerrar:focus-visible,
+.agenda-resumen-bloqueo .agenda-cerrar:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+}
+
+.agenda-clase-progreso {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+}
+
+.agenda-clase-progreso > span {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--borde);
+}
+
+.agenda-clase-progreso > .agenda-clase-segmento-completo {
+    background: var(--primario);
+}
+
+.agenda-clase-numero {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: .75rem;
+}
+
+.agenda-clase-pasos .clase-seccion-titulo h2,
+.agenda-clase-pasos .agenda-clase-titulo {
+    font-size: 1rem;
+}
+
+.agenda-clase-pasos .clase-buscador {
+    margin-top: 12px;
+}
+
+.agenda-clase-pasos .agenda-formulario-acciones {
+    margin-top: 16px;
+}
+
+.agenda-clase-pasos [data-observaciones] {
+    margin-top: 12px;
+}
+
+.agenda-clase-resumen-seccion {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+
+.agenda-clase-resumen-seccion h3 {
+    margin: 0 0 8px;
+    font-size: .9rem;
+}
+
+.agenda-clase-resumen-seccion p,
+.agenda-clase-resumen-seccion ul {
+    margin: 0;
+    font-size: .85rem;
+}
+
+.agenda-clase-resumen-seccion ul {
+    padding-inline-start: 18px;
+}
+
+.agenda-clase-navegacion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.agenda-clase-navegacion > [hidden] + button {
+    grid-column: 1 / -1;
+}
+
+.agenda-clase-aviso {
+    margin: 8px 0 0;
+    color: var(--advertencia);
+    font-size: .85rem;
+}
+
+.evento-tipo {
+    font-weight: 600;
+}
+
+.evento-tipo-clase {
+    color: var(--agenda-clase-texto);
+}
+
+.evento-tipo-reserva {
+    color: var(--agenda-reserva-texto);
+}
+
+.evento-tipo-bloqueo {
+    color: var(--texto-suave);
+}
+
+.evento-aviso-pendiente {
+    color: var(--advertencia);
+    font-weight: 600;
+}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load pestanas %}
+{% load tablas %}
+{% load filtros %}
+{% load estados %}
+{% load static %}
+{% block titulo %}Catálogo | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/membresias-configuracion.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-membresias-configuracion catalogo-listado{% endblock %}
+{% block contenido %}
+{% tarjeta_titulo "Catálogo" descripcion="Configurá los planes de clases y las membresías de socios disponibles en la academia." %}
+    <a class="boton boton-primario" href="{% url 'membresias:membresia_crear' %}">Nueva membresía</a>
+{% endtarjeta_titulo %}
+{% pestanas "Catálogo de oferta" %}
+    <a href="{% url 'membresias:plan_lista' %}">Planes</a>
+    <a href="{% url 'membresias:membresia_lista' %}" aria-current="page">Membresías</a>
+{% endpestanas %}
+{% if hay_membresias %}
+    {% tarjeta_filtros %}
+        <form class="tarjeta-busqueda filtros-compactos" method="get">
+            <div class="grupo-campo">
+                <label for="membresia-busqueda">Buscar</label>
+                <input class="form-control" type="search" id="membresia-busqueda" name="q" value="{{ busqueda }}" maxlength="150" placeholder="Nombre o descripción">
+            </div>
+            <div class="grupo-campo">
+                <label for="membresia-estado">Estado</label>
+                <select class="form-control" id="membresia-estado" name="estado">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}<option value="{{ valor }}"{% if estado_actual == valor %} selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="filtros-acciones"><a class="boton boton-secundario" href="{% url 'membresias:membresia_lista' %}" data-limpiar-filtros>Limpiar filtros</a></div>
+        </form>
+    {% endtarjeta_filtros %}
+    <section class="tarjeta tabla-contenedor" data-resultados-filtros aria-label="Catálogo de membresías">
+        {% tabla %}
+            <thead><tr><th scope="col">Estado</th><th scope="col">Nombre</th><th scope="col">Horas de organizador</th><th scope="col">Horas de invitado</th><th scope="col">Precio mensual (ARS)</th><th scope="col">Adicional por invitado sin beneficio (ARS)</th><th scope="col" class="acciones-columna">Acciones</th></tr></thead>
+            <tbody>
+                {% for membresia in pagina %}
+                    <tr>
+                        <td>{% indicador_estado "habilitacion" membresia.estado %}</td>
+                        <td><strong>{{ membresia.nombre }}</strong></td>
+                        <td class="tabla-numero">{{ membresia.horas_organizador }}</td><td class="tabla-numero">{{ membresia.horas_invitado }}</td>
+                        <td class="tabla-numero">$ {{ membresia.precio_vigente|floatformat:"2g" }}</td>
+                        <td class="tabla-numero">$ {{ membresia.precio_invitado_vigente|floatformat:"2g" }}</td>
+                        <td class="acciones-columna"><a class="boton boton-secundario boton-chico" href="{% url 'membresias:membresia_detalle' membresia.pk %}" aria-label="Ver detalle de {{ membresia.nombre }}">Detalles</a></td>
+                    </tr>
+                {% empty %}<tr><td class="estado-vacio" colspan="7">No hay membresías que coincidan con los filtros.</td></tr>{% endfor %}
+            </tbody>
+        {% endtabla %}
+        {% include "componentes/paginacion.html" with pagina=pagina entidad="membresías" parametros=parametros only %}
+    </section>
+
+{% else %}<p class="tarjeta estado-vacio">Todavía no hay membresías registradas.</p>{% endif %}
+{% endblock %}

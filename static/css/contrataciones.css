@@ -1,0 +1,50 @@
+.contratacion-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--texto-suave);
+    font-size: .85rem;
+    white-space: nowrap;
+}
+
+.contratacion-estado::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--texto-suave);
+}
+
+.contratacion-estado-activo::before { background: var(--estado-positivo); }
+.contratacion-estado-anulado::before { background: var(--peligro); }
+
+.contratacion-tipo {
+    font-weight: 600;
+}
+
+.contratacion-tipo-plan {
+    color: var(--agenda-clase-texto);
+}
+
+.contratacion-tipo-membresia {
+    color: var(--agenda-reserva-texto);
+}
+
+.contratacion-por-cubrir-faltante {
+    color: var(--advertencia);
+    font-weight: 600;
+}
+
+.contratacion-por-cubrir-faltante-etiqueta {
+    color: var(--advertencia);
+}
+
+.contratacion-por-cubrir-excedente {
+    color: var(--primario);
+    font-weight: 600;
+}
+
+.contratacion-por-cubrir-excedente-etiqueta {
+    color: var(--primario);
+}

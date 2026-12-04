@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load tablas %}
+{% block titulo %}Configuración de notificaciones | Academia TM{% endblock %}
+{% block clase_contenido %}contenido-notificaciones{% endblock %}
+{% block contenido %}
+{% texto_titulo as ayuda_titulo %}
+    <span class="ayuda-contextual">
+        <button type="button" class="ayuda-contextual-boton" aria-label="Última modificación" aria-describedby="reglas-ultima-modificacion">
+            {% include "componentes/iconoir/informacion.html" %}
+        </button>
+        <span class="ayuda-contextual-texto" id="reglas-ultima-modificacion" role="tooltip">
+            Última modificación <time datetime="{{ configuracion.actualizado_en|date:'c' }}">{{ configuracion.actualizado_en|date:"d/m/Y H:i" }}</time>
+        </span>
+    </span>
+{% endtexto_titulo %}
+{% tarjeta_titulo "Configuración de notificaciones" descripcion="Configurá los plazos de recordatorios y calendario de continuidad." ayuda=ayuda_titulo %}
+    <a class="boton boton-secundario" href="{% url 'comunicaciones:envios_lista' %}">Volver a envíos</a>
+{% endtarjeta_titulo %}
+<section class="tarjeta tabla-contenedor" aria-label="Reglas vigentes de notificación">
+    {% tabla clases="notificaciones-reglas" %}
+        <thead>
+            <tr><th scope="col">Regla</th><th scope="col">Valor vigente</th><th scope="col" class="acciones-columna">Acciones</th></tr>
+        </thead>
+        <tbody>
+        {% for regla in reglas %}
+        <tr id="regla-{{ regla.campo }}">
+            <td><strong>{{ regla.titulo }}</strong></td>
+            <td>{{ regla.valor }}</td>
+            {% if regla.campo == regla_actual %}
+            <td>En edición</td>
+        </tr>
+        <tr class="notificacion-regla-formulario">
+            <td colspan="3">
+                <form method="post" novalidate aria-label="Modificar {{ regla.titulo }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="regla" value="{{ regla.campo }}">
+                    {% for campo in formulario.hidden_fields %}{{ campo }}{% for error in campo.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}{% endfor %}
+                    {% if formulario.non_field_errors %}<div class="mensaje mensaje-error" role="alert">{{ formulario.non_field_errors }}</div>{% endif %}
+                    {% for campo in formulario.visible_fields %}
+                    <div class="grupo-campo">
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                        {{ campo }}
+                        {% if campo.help_text %}<p class="texto-secundario" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+                        {% for error in campo.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="acciones-formulario"><a class="boton boton-secundario boton-chico" href="{% url 'comunicaciones:configuracion_notificaciones' %}#regla-{{ regla.campo }}">Cancelar</a><button class="boton boton-primario boton-chico" type="submit">Guardar regla</button></div>
+                </form>
+            </td>
+            {% else %}
+            <td class="notificacion-regla-accion"><a class="boton boton-secundario boton-chico" href="?editar={{ regla.campo }}#regla-{{ regla.campo }}" aria-label="Modificar {{ regla.titulo }}">Modificar</a></td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    {% endtabla %}
+</section>
+<p class="texto-secundario">La confirmación o asignación dentro del plazo de recordatorio cubre el aviso de esa participación. Los recordatorios de continuidad incluyen sólo a quienes no respondieron; un día inexistente se ajusta al último del mes.</p>
+<p class="texto-secundario">Los cambios se aplican en las próximas evaluaciones y a la ventana de respuesta de continuidad. Los avisos guardados conservan su texto y no se repiten por modificar estas reglas.</p>
+<p class="texto-secundario">Las reglas se revisan cada minuto.</p>
+{% endblock %}

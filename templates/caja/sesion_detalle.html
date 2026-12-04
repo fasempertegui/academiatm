@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load filtros %}
+{% load static %}
+{% block titulo %}Caja {{ sesion.numero }} | Academia TM{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/perfiles.css' %}"><link rel="stylesheet" href="{% static 'css/caja.css' %}">{% endblock %}
+{% block clase_contenido %}contenido-caja{% endblock %}
+{% block contenido %}
+{% tarjeta_titulo "Caja" descripcion="Consultá el efectivo y los movimientos de cada sesión." %}{% endtarjeta_titulo %}
+{% if sesion.estado == 'abierta' %}{% include "caja/navegacion.html" with seccion="actual" only %}{% else %}{% include "caja/navegacion.html" only %}{% endif %}
+<section class="tarjeta caja-sesion" aria-labelledby="sesion-titulo">
+    <div class="caja-sesion-cabecera">
+        <div class="caja-sesion-titulo-linea">
+            <h2 id="sesion-titulo">{{ sesion.numero }}</h2>
+            <span class="caja-estado{% if sesion.estado == 'abierta' %} caja-estado-abierta{% endif %}">{{ sesion.get_estado_display }}</span>
+            {% include "caja/_estado_informacion.html" with sesion=sesion only %}
+        </div>
+        {% if puede_cerrar %}
+        <div class="caja-sesion-acciones">
+            <details class="perfil-menu" data-menu-contextual>
+                <summary class="boton boton-primario" aria-expanded="false" aria-controls="caja-registrar-movimiento">Registrar movimiento {% include "componentes/iconoir/chevron-abajo.html" %}</summary>
+                <div class="perfil-menu-opciones" id="caja-registrar-movimiento">
+                    <a href="{% url 'caja:ingreso_crear' sesion.pk %}">Ingreso</a>
+                    <a href="{% url 'caja:movimiento_crear' sesion.pk %}?clase=egreso">Egreso o devolución</a>
+                    <button type="button" data-abrir-modal-url="{% url 'caja:movimiento_crear' sesion.pk %}?clase=aporte">Aporte de efectivo</button>
+                    <button type="button" data-abrir-modal-url="{% url 'caja:movimiento_crear' sesion.pk %}?clase=retiro">Retiro de efectivo</button>
+                </div>
+            </details>
+            <form class="formulario-en-linea" method="get" action="{% url 'caja:caja_cerrar' sesion.pk %}"
+                  data-confirmar="¿Querés iniciar el cierre de la caja {{ sesion.numero }}? Vas a pasar al formulario de arqueo para confirmar el cierre."
+                  data-confirmar-titulo="Cerrar caja"
+                  data-confirmar-boton="Iniciar cierre"
+                  data-confirmar-advertencia>
+                <button class="boton boton-advertencia" type="submit">Cerrar caja</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    <dl class="caja-importes{% if sesion.estado == 'cerrada' %} caja-importes-cerrada{% endif %}">
+        <div class="caja-importe-principal"><dt>Efectivo esperado</dt><dd>$ {{ esperado|floatformat:"2g" }}</dd><dd class="caja-importe-nota">El efectivo esperado incluye sólo movimientos en efectivo</dd></div>
+        <div>
+            <dt>Efectivo inicial</dt>
+            <dd>$ {{ sesion.efectivo_inicial|floatformat:"2g" }}</dd>
+            {% if sesion.tiene_diferencia_apertura %}<dd class="caja-importe-nota">Último cierre: $ {{ sesion.efectivo_anterior|floatformat:"2g" }}</dd>{% endif %}
+        </div>
+        {% if sesion.estado == 'cerrada' %}
+            <div><dt>Efectivo contado</dt><dd>$ {{ sesion.efectivo_contado|floatformat:"2g" }}</dd></div>
+            <div>
+                <dt>Diferencia</dt>
+                <dd>$ {{ sesion.diferencia|floatformat:"2g" }}</dd>
+                {% if sesion.diferencia > 0 %}<dd class="caja-importe-nota">Sobrante</dd>{% elif sesion.diferencia < 0 %}<dd class="caja-importe-nota">Faltante</dd>{% endif %}
+            </div>
+        {% endif %}
+    </dl>
+    {% if diferencias_sesion %}
+    <div class="caja-diferencias" aria-label="Diferencias registradas en esta sesión">
+        {% for dif in diferencias_sesion %}
+        <article class="caja-diferencia{% if dif.revision %} caja-diferencia-revisada{% else %} caja-diferencia-pendiente{% endif %}">
+            <header class="caja-diferencia-cabecera">
+                <div class="caja-diferencia-titulo">
+                    <h3>{{ dif.titulo }}</h3>
+                    <span class="caja-diferencia-estado">{% if dif.revision %}Revisada{% else %}Pendiente de revisión{% endif %}</span>
+                </div>
+                {% if not dif.revision %}
+                <button type="button" class="boton boton-secundario boton-chico" data-abrir-modal-url="{% url 'caja:revision_diferencia' sesion.pk dif.momento %}">Registrar revisión</button>
+                {% endif %}
+            </header>
+            <dl class="caja-diferencia-datos">
+                <div>
+                    <dt>Importe</dt>
+                    <dd class="caja-diferencia-importe">{{ dif.tipo_texto }} de $ {{ dif.importe_abs|floatformat:"2g" }}</dd>
+                </div>
+                <div>
+                    <dt>Motivo</dt>
+                    <dd>{{ dif.motivo }}</dd>
+                </div>
+                {% if dif.revision %}
+                <div>
+                    <dt>Revisada por</dt>
+                    <dd>{{ dif.revision.revisada_por }}<span class="caja-diferencia-meta">{{ dif.revision.revisada_en|date:"d/m/Y H:i" }}</span></dd>
+                </div>
+                <div>
+                    <dt>Conclusión</dt>
+                    <dd>{{ dif.revision.conclusion }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if not puede_cerrar and sesion.estado == 'abierta' %}
+        <p class="caja-nota">Sólo {{ sesion.responsable }} puede registrar movimientos y cerrar esta sesión.</p>
+    {% endif %}
+</section>
+{% tarjeta_filtros %}
+    <form method="get" class="tarjeta-busqueda filtros-compactos" aria-label="Filtros de movimientos de esta caja">
+        {% if formulario_filtros.non_field_errors %}<div class="mensaje mensaje-error">{{ formulario_filtros.non_field_errors }}</div>{% endif %}
+        <div class="detalle-grid">
+            {% for campo in formulario_filtros %}<div class="grupo-campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{{ campo.errors }}</div>{% endfor %}
+        </div>
+        <div class="filtros-acciones"><a class="boton boton-secundario" href="{{ request.path }}" data-limpiar-filtros>Limpiar filtros</a></div>
+    </form>
+{% endtarjeta_filtros %}
+<section class="tarjeta caja-listado" data-resultados-filtros aria-label="Movimientos de esta caja">
+    {% include "caja/_movimientos.html" with pagina=pagina_movimientos tabla_listado=True %}
+</section>
+{% endblock %}

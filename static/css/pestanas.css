@@ -1,0 +1,61 @@
+.pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: start;
+    gap: 4px;
+    margin-block: 20px;
+    padding: 4px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--primario) 10%, transparent);
+}
+
+.pestanas > :is(a, button, [aria-current]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 7px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--texto-suave);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+}
+
+.pestanas > button:not(:disabled) {
+    cursor: pointer;
+}
+
+.pestanas > :is(a, button:not(:disabled)):not([aria-current="page"], [aria-selected="true"]):hover {
+    color: var(--primario);
+}
+
+.pestanas > :is([aria-current="page"], [aria-selected="true"]) {
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--sombra-seleccion);
+}
+
+.pestanas > :is(a, button):focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: -2px;
+}
+
+.pestana-panel[hidden] {
+    display: none;
+}
+
+.pestana-panel > .tarjeta + .tarjeta {
+    margin-top: var(--espacio-componentes);
+}
+
+.pestana-panel > .encabezado-seccion:first-child {
+    margin-top: 0;
+}

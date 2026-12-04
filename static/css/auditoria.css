@@ -1,0 +1,103 @@
+.contenido-auditoria .tarjeta,
+.contenido-auditoria .boton {
+    border-radius: 10px;
+}
+
+.auditoria-lista {
+    padding: 0;
+}
+
+.auditoria-tabla {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.auditoria-tabla > thead th:first-child { width: 14%; }
+.auditoria-tabla > thead th:nth-child(2) { width: 17%; }
+.auditoria-tabla > thead th:nth-child(3) { width: 17%; }
+.auditoria-tabla > thead th:nth-child(4) { width: 16%; }
+.auditoria-tabla > thead th:nth-child(5) { width: 22%; }
+.auditoria-tabla > thead th:last-child { width: 14%; }
+
+.auditoria-tabla-cambios > thead th:nth-child(1) { width: 16%; }
+.auditoria-tabla-cambios > thead th:nth-child(2) { width: 28%; }
+.auditoria-tabla-cambios > thead th:nth-child(3) { width: 40%; }
+.auditoria-tabla-cambios > thead th:nth-child(4) { width: 16%; }
+
+.auditoria-registro > td {
+    overflow-wrap: anywhere;
+}
+
+.auditoria-referencia {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.auditoria-desplegar {
+    min-width: 0;
+    white-space: normal;
+}
+
+.auditoria-registro:has(.auditoria-desplegar[aria-expanded="true"]),
+.auditoria-fila-detalle {
+    background: var(--primario-suave);
+}
+
+.auditoria-fila-detalle[hidden] {
+    display: none;
+}
+
+.auditoria-fila-detalle > td {
+    padding: 20px;
+}
+
+.auditoria-detalle {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.auditoria-detalle > p {
+    margin: 10px 0;
+}
+
+.auditoria-metadatos {
+    background: var(--superficie);
+    margin-bottom: 20px;
+}
+
+.auditoria-metadatos table {
+    table-layout: fixed;
+}
+
+.auditoria-metadatos th {
+    width: 25%;
+}
+
+.auditoria-metadatos td {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.auditoria-valores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.auditoria-valores h2 {
+    margin: 8px 0;
+    font-size: 0.9rem;
+}
+
+.auditoria-valores pre {
+    max-height: 320px;
+    overflow: auto;
+    margin: 0;
+    padding: 16px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+}

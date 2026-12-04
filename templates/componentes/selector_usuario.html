@@ -1,0 +1,21 @@
+<div class="grupo-campo" data-usuario-selector data-url="{{ url_busqueda }}">
+    <label for="buscar-{{ campo.name }}">{{ campo.label }}{% if not sin_asterisco %} <span aria-hidden="true">*</span>{% endif %}</label>
+    {% if campo.help_text %}<small class="formulario-ayuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</small>{% endif %}
+    {{ campo }}
+    <ul class="clase-seleccionados" data-usuario-seleccion{% if not seleccionado %} hidden{% endif %}>
+        <li>
+            <span><span data-usuario-nombre>{{ seleccionado }}</span><small data-usuario-usuario>{{ seleccionado.username }}</small></span>
+            <button type="button" class="boton boton-utilidad boton-icono boton-chico clase-quitar" data-usuario-quitar aria-label="{% if seleccionado %}Quitar a {{ seleccionado }}{% else %}Quitar usuario{% endif %}">{% include "componentes/iconoir/cruz.html" %}</button>
+        </li>
+    </ul>
+    <div class="clase-buscador" data-usuario-buscador{% if seleccionado %} hidden{% endif %}>
+        <div class="clase-campo-busqueda">
+            {% include "componentes/iconoir/buscar.html" %}
+            <input class="form-control" id="buscar-{{ campo.name }}" type="search" autocomplete="off" maxlength="100" placeholder="Buscar por nombre, apellido o usuario (mín. 2 letras)" aria-controls="resultados-{{ campo.name }}" {% if campo.help_text %}aria-describedby="{{ campo.auto_id }}_helptext" {% endif %}data-usuario-busqueda>
+            <button type="button" class="boton boton-utilidad boton-icono filtro-borrar-texto" data-borrar-busqueda aria-label="Borrar búsqueda" hidden>{% include "componentes/iconoir/cruz.html" %}</button>
+        </div>
+        <ul class="clase-resultados" id="resultados-{{ campo.name }}" aria-label="Coincidencias" data-usuario-resultados hidden></ul>
+        <p class="clase-busqueda-estado" role="status" aria-live="polite" data-estado></p>
+    </div>
+    {% for error in campo.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+</div>

@@ -1,0 +1,6 @@
+{% load estados %}
+{% if evento.estado == 'programado' and estado_temporal == 'En curso' %}
+    {% indicador_estado "evento" "en_curso" integrado=en_grilla %}
+{% else %}
+    {% indicador_estado "evento" evento.estado integrado=en_grilla %}
+{% endif %}

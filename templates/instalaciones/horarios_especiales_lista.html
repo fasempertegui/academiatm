@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load encabezados %}
+{% load tablas %}
+{% load static filtros %}
+
+{% block titulo %}Horarios especiales | Academia TM{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{% static 'css/perfiles.css' %}">
+<link rel="stylesheet" href="{% static 'css/clases.css' %}">
+<link rel="stylesheet" href="{% static 'css/feriado-formulario.css' %}">
+{% endblock %}
+
+{% block clase_contenido %}contenido-feriados{% endblock %}
+
+{% block contenido %}
+{% tarjeta_titulo "Horarios especiales" descripcion="Administrá los feriados y los horarios particulares." %}{% endtarjeta_titulo %}
+
+<div class="horarios-tipos">
+    <section class="tarjeta horarios-tipo" aria-labelledby="tipo-feriado-titulo">
+        <header>
+            <span class="horarios-tipo-icono">
+                <svg class="sidebar-icono" aria-hidden="true" width="24" height="24"><use href="{% static 'img/navegacion.svg' %}#calendario"/></svg>
+            </span>
+            <div>
+                <h2 id="tipo-feriado-titulo">Feriado</h2>
+                <span class="badge badge-neutro">Todas las sedes</span>
+            </div>
+        </header>
+        <p>Suspende las clases en una fecha para toda la academia.</p>
+        <a class="boton boton-primario" href="{% url 'instalaciones:feriado_crear' %}">Nuevo feriado</a>
+    </section>
+    <section class="tarjeta horarios-tipo" aria-labelledby="tipo-horario-titulo">
+        <header>
+            <span class="horarios-tipo-icono">
+                <svg class="sidebar-icono" aria-hidden="true" width="24" height="24"><use href="{% static 'img/navegacion.svg' %}#reloj"/></svg>
+            </span>
+            <div>
+                <h2 id="tipo-horario-titulo">Horario especial</h2>
+                <span class="badge badge-neutro">Una sede</span>
+            </div>
+        </header>
+        <p>Sobrescribe el horario de una sede para una fecha específica.</p>
+        <a class="boton boton-primario" href="{% url 'instalaciones:horario_especial_crear' %}{% if sede_actual %}?sede={{ sede_actual }}{% endif %}">Nuevo horario especial</a>
+    </section>
+</div>
+
+{% tarjeta_filtros abierto=parametros %}
+    <form method="get" action="{% url 'instalaciones:horarios_especiales' %}" class="tarjeta-busqueda filtros-compactos">
+        <div class="grupo-campo horarios-filtro-busqueda">
+            <label for="buscar-horarios">Buscar</label>
+            <div class="horarios-buscador">
+                {% include "componentes/iconoir/buscar.html" %}
+                <input class="form-control" type="search" id="buscar-horarios" name="q" value="{{ busqueda }}" placeholder="Navidad, aniversario…">
+            </div>
+        </div>
+        <div class="grupo-campo horarios-filtro-sede">
+            <label for="sede">Sede</label>
+            <select class="form-control" name="sede" id="sede">
+                <option value="">Todas las sedes</option>
+                {% for sede in sedes %}
+                    <option value="{{ sede.pk }}" {% if sede.pk == sede_actual %}selected{% endif %}>{{ sede.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <fieldset class="horarios-filtro-tipo">
+            <legend>Tipo</legend>
+            <div class="horarios-tipos-opciones">
+                {% for valor, etiqueta in tipos %}
+                    <label>
+                        <input type="radio" name="tipo" value="{{ valor }}"{% if valor == tipo_actual %} checked{% endif %}>
+                        <span class="horarios-tipo-opcion">{{ etiqueta }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <div class="filtros-acciones">
+            <a class="boton boton-secundario" href="{% url 'instalaciones:horarios_especiales' %}" data-limpiar-filtros>Limpiar filtros</a>
+        </div>
+    </form>
+{% endtarjeta_filtros %}
+
+<section class="tarjeta feriados-lista" data-resultados-filtros>
+    {% if pagina %}
+        <div class="tabla-contenedor">
+            {% tabla %}
+                <caption class="clase-etiqueta-oculta">Feriados globales y horarios particulares por sede</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Alcance</th>
+                        <th scope="col">Horario</th>
+                        <th scope="col">Motivo</th>
+                        <th scope="col" class="acciones-columna">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pagina %}
+                        <tr>
+                            <td class="tabla-fecha"><strong>{{ item.fecha|date:"d/m/Y" }}</strong></td>
+                            <td>
+                                {% if item.tipo == "feriado" %}
+                                    <span class="badge badge-neutro">Todas las sedes</span>
+                                {% else %}
+                                    {{ item.alcance }}
+                                {% endif %}
+                            </td>
+                            <td class="tabla-numero">
+                                {% if item.tipo == "feriado" %}
+                                    Feriado
+                                {% elif item.cerrada %}
+                                    Cerrada
+                                {% else %}
+                                    {{ item.horario.hora_inicio_1|time:"H:i" }} a {{ item.horario.hora_fin_1|time:"H:i" }}
+                                    {% if item.horario.hora_inicio_2 %}
+                                        <br>{{ item.horario.hora_inicio_2|time:"H:i" }} a {{ item.horario.hora_fin_2|time:"H:i" }}
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>{{ item.motivo }}</td>
+                            <td class="acciones-columna">
+                                {% if item.tipo == "particular" %}
+                                    <details class="menu-contextual" data-menu-contextual>
+                                        <summary class="boton boton-utilidad boton-icono boton-chico" aria-expanded="false" aria-controls="horario-acciones-p-{{ item.id }}" aria-label="Acciones del horario de {{ item.alcance }} del {{ item.fecha|date:'d/m/Y' }}" data-tooltip="Acciones">
+                                            {% include "componentes/iconoir/mas-vertical.html" %}
+                                        </summary>
+                                        <div class="menu-contextual-opciones" id="horario-acciones-p-{{ item.id }}">
+                                            <a href="{% url 'instalaciones:horario_especial_editar' item.id %}">Editar horario</a>
+                                            <a class="menu-contextual-peligro" href="{% url 'instalaciones:horario_especial_quitar' item.id %}">Quitar horario</a>
+                                        </div>
+                                    </details>
+                                {% else %}
+                                    <details class="menu-contextual" data-menu-contextual>
+                                        <summary class="boton boton-utilidad boton-icono boton-chico" aria-expanded="false" aria-controls="horario-acciones-f-{{ item.id }}" aria-label="Acciones del feriado del {{ item.fecha|date:'d/m/Y' }}" data-tooltip="Acciones">
+                                            {% include "componentes/iconoir/mas-vertical.html" %}
+                                        </summary>
+                                        <div class="menu-contextual-opciones" id="horario-acciones-f-{{ item.id }}">
+                                            <form class="formulario-en-linea" method="post" action="{% url 'instalaciones:feriado_quitar' item.id %}"
+                                                  data-confirmar="¿Quitar el feriado «{{ item.motivo }}» del {{ item.fecha|date:'d/m/Y' }}? Las clases anuladas no se reactivan y no se generan clases nuevas."
+                                                  data-confirmar-titulo="Quitar feriado"
+                                                  data-confirmar-boton="Quitar feriado"
+                                                  data-confirmar-peligro>
+                                                {% csrf_token %}
+                                                <button class="menu-contextual-peligro" type="submit">Quitar feriado</button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            {% endtabla %}
+        </div>
+        {% include "componentes/paginacion.html" with pagina=pagina entidad="horarios especiales" parametros=parametros only %}
+    {% else %}
+        <p class="estado-vacio">{% if parametros %}No hay resultados para los filtros seleccionados.{% else %}No hay horarios especiales ni feriados registrados.{% endif %}</p>
+    {% endif %}
+</section>
+{% endblock %}

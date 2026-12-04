@@ -1,0 +1,47 @@
+{% load estados %}
+<tr data-asistencia-fila data-usuario="{{ fila.formulario.usuario.value|default:'' }}" data-nombre="{{ fila.persona|default:'Usuario no disponible' }}" data-quitable="{{ fila.quitable|yesno:'true,false' }}">
+    <td>
+        <strong data-nombre>{{ fila.persona|default:"Usuario no disponible" }}</strong>
+        <span class="tabla-secundario" data-usuario-nombre{% if not fila.persona %} hidden{% endif %}>{% if fila.persona %}@{{ fila.persona.username }}{% endif %}</span>
+        {{ fila.formulario.usuario }}{{ fila.formulario.estado }}{{ fila.formulario.observaciones }}
+        <p class="tabla-secundario asistencia-observacion" data-observacion{% if not fila.formulario.observaciones.value %} hidden{% endif %}>{{ fila.formulario.observaciones.value|default:'' }}</p>
+        {% for campo in fila.formulario %}{% for error in campo.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}{% endfor %}
+    </td>
+    <td>
+        <span data-asistencia-estado="presente"{% if fila.formulario.estado.value != 'presente' %} hidden{% endif %}>{% indicador_estado "asistencia" "presente" %}</span>
+        <span data-asistencia-estado="ausente"{% if fila.formulario.estado.value != 'ausente' %} hidden{% endif %}>{% indicador_estado "asistencia" "ausente" %}</span>
+        <span data-asistencia-estado="sin_registrar"{% if fila.formulario.estado.value == 'presente' or fila.formulario.estado.value == 'ausente' %} hidden{% endif %}>{% indicador_estado "asistencia" "sin_registrar" %}</span>
+    </td>
+    <td class="acciones-columna">
+        <details class="menu-contextual asistencia-menu" data-menu-contextual>
+            <summary class="boton boton-utilidad boton-icono boton-chico"
+                     data-asistencia-disparador
+                     aria-expanded="false"
+                     aria-controls="asistencia-menu-{{ fila.formulario.prefix }}"
+                     aria-label="Acciones de asistencia de {{ fila.persona|default:'Usuario no disponible' }}"
+                     data-tooltip="Acciones de asistencia">
+                {% include "componentes/iconoir/mas-vertical.html" %}
+            </summary>
+            <div class="menu-contextual-opciones asistencia-menu-opciones" id="asistencia-menu-{{ fila.formulario.prefix }}">
+                <button class="asistencia-opcion asistencia-opcion-presente" type="button" data-marcar-asistencia="presente" aria-pressed="{% if fila.formulario.estado.value == 'presente' %}true{% else %}false{% endif %}">
+                    <span class="asistencia-opcion-icono" aria-hidden="true">{% include "componentes/iconoir/check-circulo.html" %}</span>
+                    <span class="asistencia-opcion-texto">Marcar presente</span>
+                    <span class="asistencia-opcion-estado" data-estado-actual{% if fila.formulario.estado.value != 'presente' %} hidden{% endif %}>Actual</span>
+                </button>
+                <button class="asistencia-opcion asistencia-opcion-ausente" type="button" data-marcar-asistencia="ausente" aria-pressed="{% if fila.formulario.estado.value == 'ausente' %}true{% else %}false{% endif %}">
+                    <span class="asistencia-opcion-icono" aria-hidden="true">{% include "componentes/iconoir/cruz-circulo.html" %}</span>
+                    <span class="asistencia-opcion-texto">Marcar ausente</span>
+                    <span class="asistencia-opcion-estado" data-estado-actual{% if fila.formulario.estado.value != 'ausente' %} hidden{% endif %}>Actual</span>
+                </button>
+                <button class="asistencia-opcion asistencia-opcion-observaciones" type="button" data-editar-asistencia>
+                    <span class="asistencia-opcion-icono" aria-hidden="true">{% include "componentes/iconoir/notas.html" %}</span>
+                    <span class="asistencia-opcion-texto">Observaciones</span>
+                </button>
+                <button class="asistencia-opcion asistencia-opcion-quitar" type="button" data-quitar-marca-fila{% if fila.formulario.estado.value != 'presente' and fila.formulario.estado.value != 'ausente' %} hidden{% endif %}>
+                    <span class="asistencia-opcion-icono" aria-hidden="true">{% include "componentes/iconoir/cruz.html" %}</span>
+                    <span class="asistencia-opcion-texto">Quitar marca</span>
+                </button>
+            </div>
+        </details>
+    </td>
+</tr>
